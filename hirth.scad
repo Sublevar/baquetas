@@ -13,6 +13,9 @@ use <utils/acople.scad>
    del eje Z. La mitad B se da vuelta (rotate 180 en X) para
    enfrentarla a la A.
 
+   ESTANDAR: junta_hirth() sin argumentos = modo "cilindros_calado" con
+   forma_tope = "media_cana" (piezas hirth_A / hirth_B).
+
    UN SOLO SCRIPT, seis modos (junta_hirth(modo = ...)):
      "tope"         dientes hundidos dentro de una pared de tope (diseno original),
                     con muescas en la otra mitad para que los palos no choquen.
@@ -742,7 +745,7 @@ module junta_hirth_plana(
 
 /* ============================================================
    JUNTA HIRTH (punto de entrada de los seis modos)
-   modo: "tope" | "cilindros" | "cilindros_90" | "cilindros_calado"
+   modo: "tope" | "cilindros" | "cilindros_90" | "cilindros_calado" (defecto, estandar)
          | "cilindros_inv" | "plano"                (ver cabecera)
    vista: "ensamblada" | "explosionada" | "impresion" | "A" | "B"
           (+ "choque": interseccion A-B ensambladas, vacia = sin interferencia)
@@ -751,11 +754,11 @@ module junta_hirth_plana(
    alinear_ejes: ejes de A y B en el mismo plano (z = 0). En "tope" vale true por defecto;
           los cilindros ya lo estan; en "plano" y "cilindros_inv" es opcional (fuerza asiento
           pasante y se pierde el giro libre en 360: libres desde ~90 grados como cilindros_90).
-   d_tope, angulo_min, forma_tope   (solo "cilindros_calado")
+   d_tope, angulo_min, forma_tope   (solo "cilindros_calado"; forma_tope por defecto "media_cana")
    Para ajustar a fondo el modo "tope" (pared, alto, tornillos) usar junta_hirth_tope().
    ============================================================ */
 module junta_hirth(
-    modo          = "tope",
+    modo          = "cilindros_calado",   // ESTANDAR: cilindros_calado + media_cana
     pasos         = 6,
     vista         = "ensamblada",
     holgura_axial = 0.2,
@@ -766,7 +769,7 @@ module junta_hirth(
     asiento       = "eje",
     d_tope        = 0,
     angulo_min    = 45,
-    forma_tope    = "v",
+    forma_tope    = "media_cana",
     alinear_ejes  = undef   // undef: true en "tope", false en "plano" y "cilindros_inv"
 ) {
     if (modo == "tope")
@@ -807,7 +810,7 @@ module junta_hirth(
    ============================================================ */
 
 // modo tope, a 90 grados (6 pasos de 15)
-junta_hirth(pasos = 6);
+junta_hirth(modo = "tope", pasos = 6);
 
 // cilindros (palos libres solo entre 150 y 210 grados)
 translate([0, 220, 0]) junta_hirth(modo = "cilindros", pasos = 12);
@@ -822,8 +825,8 @@ translate([260, 0, 0]) junta_hirth(modo = "cilindros_90", pasos = 8, vista = "ex
 translate([260, 220, 0]) junta_hirth(modo = "cilindros_90", vista = "impresion");
 
 // cilindros_calado: tope en V invertida, a 45 grados (3 pasos de 15, ver el echo)
-translate([0, 660, 0]) junta_hirth(modo = "cilindros_calado", pasos = 3);
-// la misma con media cana; "choque" tiene que salir vacio
+translate([0, 660, 0]) junta_hirth(modo = "cilindros_calado", pasos = 3, forma_tope = "v");
+// la misma con media cana = ESTANDAR (defecto de junta_hirth); "choque" tiene que salir vacio
 translate([260, 660, 0]) junta_hirth(modo = "cilindros_calado", pasos = 3, forma_tope = "media_cana");
 translate([520, 660, 0]) junta_hirth(modo = "cilindros_calado", pasos = 3, vista = "choque");
 

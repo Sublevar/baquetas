@@ -1,6 +1,8 @@
 # Pendientes y advertencias
 
-Estado: todo compila en OpenSCAD pero **nada esta probado impreso**.
+Estado: todo compila en OpenSCAD. **Probadas impresas:** juntas basicas (`juntas.scad`), juntas
+Hirth (versiones anteriores a la estandar `cilindros_calado` + media cana), patas, apoyos y tripodes.
+**Sin probar:** todo lo demas (lo listado abajo).
 
 ## Muebles (`muebles.scad`)
 - **Alta probabilidad de que se rompan.** Las placas planas de `esquinero_tabla`, `guia_cajon`
@@ -14,6 +16,9 @@ Estado: todo compila en OpenSCAD pero **nada esta probado impreso**.
   segundo tornillo o tope inferior.
 
 ## Hirth (`hirth.scad`, un solo script, `junta_hirth(modo = ...)`)
+- **Estandar elegido (a imprimir y probar): `cilindros_calado` + `forma_tope = "media_cana"`**,
+  defecto de `junta_hirth()`. Piezas: `hirth_A`/`hirth_B` = estandar; el tope original pasa a
+  `hirth_tope_A/B` y el calado en V a `hirth_calado_v_A/B`.
 - Modos hechos: `tope` (original), `cilindros` (palos libres solo 150-210 grados) y
   `cilindros_90` (libres desde 90 grados, recortando los flancos del hull con `r_corte = radio + 10`).
   El valor `radio + 10` se midio solo con los valores por defecto (R30, 24 dientes, `pico04`);
@@ -46,6 +51,43 @@ Estado: todo compila en OpenSCAD pero **nada esta probado impreso**.
   fuerza asiento pasante y niega los dientes con r_corte = radio + 10 como `cilindros_90`, asi que
   se pierde el giro libre en 360. **Verificar `vista = "choque"`** en tope (pasos 6) y en inv
   alineado (pasos 6 = 90 grados): tiene que salir vacia.
+## Tripode rebatible (`tripode_rebatible.scad`, nuevo, sin probar, solo compila)
+- Topologia: patas articuladas en el collar de ARRIBA (deslizante), tirantes desde el collar de
+  ABAJO (tope fijo) hasta un `collar_pata` regulable. Con los tirantes bajando del tope hacia la
+  pata, **subir el collar deslizante abre las patas y bajarlo las pliega** (ver la tabla del echo).
+- Verificar en el armado que nada choque en todo el recorrido (de 0 grados hasta el maximo): solo
+  se razono a mano que las lenguas y los cuerpos quedan fuera de las horquillas. Con la pata
+  plegada (0 grados) pasa por fuera de las horquillas del tope (`trb_r_pin_pata`).
+- Tornillos de las bisagras: 3/16" pasante con tuerca por fuera (sin alojamiento de tuerca).
+  Ver si conviene tuerca autoblocante para regular la friccion.
+- Horquillas en voladizo de ~70 mm en el collar deslizante: probar la resistencia.
+- Version reforzada (`reforzado = true`, piezas `trb_*_ref`): mejillas 7 mm, ojo R11, lenguas
+  10 mm, collares de 55 mm, 2 tornillos de presion apilados y puente entre mejillas por encima
+  de la zona de giro. El puente supone que lo que gira queda siempre del lado z < z_pin del
+  collar (tirantes bajando del tope); si se arma distinto, revisar que no lo toque.
+- `tapa_pata` y `terminal_varilla` terminan en cupula (`_trb_cupula`, 0 = corte plano) y la boca
+  lleva chaflan (`_trb_chaflan`); la pieza se alarga lo que mide la cupula.
+
+## Domos (`domos.scad`, nuevo, sin probar, solo compila)
+- 2V radio 1 m verificado contra la tabla conocida: 26 conectores (6 de 5 bocas, 10 de 6, 10 de
+  4 en la base), 30 palos A y 35 B. Plan de corte con 1200 mm: 33 baquetas.
+- Los conectores de la base (4 bocas) no tienen pie ni anclaje al piso: pendiente.
+- Conectores con la cara exterior plana (rebaje) para imprimir sin soportes: revisar que las bocas
+  (apenas hacia arriba) salgan bien sin soporte.
+- Tipos por firma (angulos entre pares de palos); si en 3V/4V aparecen conectores espejo se
+  agrupan en uno solo: verificar en esas frecuencias antes de imprimir.
+- Plan de corte: first fit decreasing (no siempre el optimo, en general a 1 baqueta del optimo).
+
+## Bridas y porta rollos (`bridas.scad`, `porta_rollos.scad`, nuevos, sin probar, solo compilan)
+- Bridas: tornillo para madera 4.5 mm con cabeza avellanada de 9 (como apoyos.scad). La inclinada
+  imprime el acople a 45 grados en voladizo: revisar la cara de abajo. Los agujeros de los
+  esquineros quedan horizontales al imprimir.
+- Estante de rollos (`porta_rollos.scad`): el buje cubre agujeros de rollo de 48 a 80 mm y gira
+  con holgura de perfil + 0.5 mm sobre la barra: probar que gire suave sin bailar. Las barras
+  apoyan sueltas en cunas en U (no rigidizan): la rigidez la dan los travesanos de abajo y
+  arriba y el apriete de los tornillos de presion de las esquinas. Probar si hace falta una cruz
+  (diagonal) atras.
+
 ## Compilacion
 - `build.sh` funciona en Linux/Docker/CI (usa `openscad` del PATH; la ruta de macOS es solo un
   respaldo). `Dockerfile` y `.github/workflows/build.yml` agregados, **sin ejecutar en GitHub**.

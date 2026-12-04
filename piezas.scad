@@ -5,9 +5,13 @@ use <patas.scad>
 use <apoyos.scad>
 use <diagonales.scad>
 use <tripodes.scad>
+use <tripode_rebatible.scad>
 use <sin_tornillo.scad>
 use <elementos_flex.scad>
 use <muebles.scad>
+use <domos.scad>
+use <bridas.scad>
+use <porta_rollos.scad>
 
 /* ============================================================
    SELECTOR DE PIEZAS
@@ -33,14 +37,17 @@ else if (pieza == "union_lineal")            union_lineal();
 else if (pieza == "terminal")                terminal();
 
 // --- hirth (cada mitad en su propio marco, dientes hacia arriba) ---
+// ESTANDAR: cilindros_calado + media_cana (defecto de junta_hirth)
 else if (pieza == "hirth_A")                 junta_hirth(vista = "A");
 else if (pieza == "hirth_B")                 junta_hirth(vista = "B");
+else if (pieza == "hirth_tope_A")            junta_hirth(modo = "tope", vista = "A");
+else if (pieza == "hirth_tope_B")            junta_hirth(modo = "tope", vista = "B");
 else if (pieza == "hirth_cil_A")             junta_hirth(modo = "cilindros", vista = "A");
 else if (pieza == "hirth_cil_B")             junta_hirth(modo = "cilindros", vista = "B");
 else if (pieza == "hirth_cil90_A")           junta_hirth(modo = "cilindros_90", vista = "A");
 else if (pieza == "hirth_cil90_B")           junta_hirth(modo = "cilindros_90", vista = "B");
-else if (pieza == "hirth_calado_A")          junta_hirth(modo = "cilindros_calado", vista = "A");
-else if (pieza == "hirth_calado_B")          junta_hirth(modo = "cilindros_calado", vista = "B");
+else if (pieza == "hirth_calado_v_A")        junta_hirth(modo = "cilindros_calado", forma_tope = "v", vista = "A");
+else if (pieza == "hirth_calado_v_B")        junta_hirth(modo = "cilindros_calado", forma_tope = "v", vista = "B");
 else if (pieza == "hirth_inv_A")             junta_hirth(modo = "cilindros_inv", vista = "A");
 else if (pieza == "hirth_inv_B")             junta_hirth(modo = "cilindros_inv", vista = "B");
 else if (pieza == "hirth_inv_pas_A")         junta_hirth(modo = "cilindros_inv", vista = "A", asiento = "pasante");
@@ -77,6 +84,23 @@ else if (pieza == "tripode_4")               pie_tripode(patas = 4, apertura = 2
 else if (pieza == "punta_pata_25")           punta_pata(apertura = 25);
 else if (pieza == "punta_pata_20")           punta_pata(apertura = 20);
 
+// --- tripode rebatible (ver tripode_rebatible.scad; tirante de planchuela o de varilla) ---
+else if (pieza == "trb_collar_deslizante")   collar_deslizante();
+else if (pieza == "trb_tope_planchuela")     collar_tope(tirante = "planchuela");
+else if (pieza == "trb_tope_varilla")        collar_tope(tirante = "varilla");
+else if (pieza == "trb_collar_pata_planchuela") collar_pata(tirante = "planchuela");
+else if (pieza == "trb_collar_pata_varilla") collar_pata(tirante = "varilla");
+else if (pieza == "trb_tapa_pata")           tapa_pata();
+else if (pieza == "trb_terminal_varilla")    terminal_varilla();
+// reforzadas (mejillas/ojos/lenguas mas gruesos, puente en las horquillas, 2 tornillos de presion)
+else if (pieza == "trb_collar_deslizante_ref") collar_deslizante(reforzado = true);
+else if (pieza == "trb_tope_planchuela_ref") collar_tope(tirante = "planchuela", reforzado = true);
+else if (pieza == "trb_tope_varilla_ref")    collar_tope(tirante = "varilla", reforzado = true);
+else if (pieza == "trb_collar_pata_planchuela_ref") collar_pata(tirante = "planchuela", reforzado = true);
+else if (pieza == "trb_collar_pata_varilla_ref") collar_pata(tirante = "varilla", reforzado = true);
+else if (pieza == "trb_tapa_pata_ref")       tapa_pata(reforzado = true);
+else if (pieza == "trb_terminal_varilla_ref") terminal_varilla(reforzado = true);
+
 
 // --- sin tornillo, para palos de 22 a 24 mm (ver sin_tornillo.scad); salen de pie, boca arriba ---
 else if (pieza == "flexible_acople")         rotate([0, -90, 0]) acople_flexible();
@@ -101,5 +125,28 @@ else if (pieza == "elem_tapa_plato")         tapa_plato();
 else if (pieza == "mueble_esquinero_tabla")  rotate([180, 0, 0]) esquinero_tabla();   // placa contra la cama
 else if (pieza == "mueble_guia_cajon")       guia_cajon();
 else if (pieza == "mueble_bolsillo_panel")   bolsillo_panel();
+
+// --- domos geodesicos 2V (ver domos.scad; cantidades y plan de corte en domo_info) ---
+// los angulos no dependen del radio; otra frecuencia = otros tipos (domo_conector(k, frecuencia = n))
+else if (pieza == "domo2v_conector_0")       domo_conector(0, frecuencia = 2);   // central (5 bocas) x6
+else if (pieza == "domo2v_conector_1")       domo_conector(1, frecuencia = 2);   // 6 bocas x10
+else if (pieza == "domo2v_conector_2")       domo_conector(2, frecuencia = 2);   // base, 4 bocas x10
+
+// --- bridas tipo sombrero para madera y superficies (ver bridas.scad) ---
+else if (pieza == "brida_recta")             brida_sombrero();
+else if (pieza == "brida_recta_pasante")     brida_sombrero(pasante = true);
+else if (pieza == "brida_recta_nervios")     brida_sombrero(nervios = true);
+else if (pieza == "brida_45")                brida_sombrero(angulo = 45);
+else if (pieza == "brida_45_pasante")        brida_sombrero(angulo = 45, pasante = true);
+else if (pieza == "brida_lateral_pasante")   brida_lateral();
+else if (pieza == "brida_lateral_ciega")     brida_lateral(pasante = false);
+else if (pieza == "brida_esquinero_2")       brida_esquinero(caras = 2);
+else if (pieza == "brida_esquinero_3")       brida_esquinero(caras = 3);
+
+// --- estante de rollos de filamento (ver porta_rollos.scad; cortes y compras en estante_rollos()) ---
+else if (pieza == "rollo_esquina")           esquina_estante();   // pie y tapa, x8
+else if (pieza == "rollo_cuna")              cuna_estante();      // x8
+else if (pieza == "rollo_buje")              buje_rollo();        // x2 por rollo
+else if (pieza == "rollo_tope")              tope_rollo();
 
 else echo(str("piezas.scad: pieza desconocida o sin elegir -> '", pieza, "'"));

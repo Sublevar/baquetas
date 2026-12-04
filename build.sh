@@ -38,12 +38,14 @@ LISTA=(
   juntas/terminal:terminal
   hirth/A:hirth_A
   hirth/B:hirth_B
+  hirth/tope_A:hirth_tope_A
+  hirth/tope_B:hirth_tope_B
   hirth/cil_A:hirth_cil_A
   hirth/cil_B:hirth_cil_B
   hirth/cil90_A:hirth_cil90_A
   hirth/cil90_B:hirth_cil90_B
-  hirth/calado_A:hirth_calado_A
-  hirth/calado_B:hirth_calado_B
+  hirth/calado_v_A:hirth_calado_v_A
+  hirth/calado_v_B:hirth_calado_v_B
   hirth/inv_A:hirth_inv_A
   hirth/inv_B:hirth_inv_B
   hirth/inv_pas_A:hirth_inv_pas_A
@@ -70,6 +72,20 @@ LISTA=(
   tripodes/hub_4_patas:tripode_4
   tripodes/punta_pata_25:punta_pata_25
   tripodes/punta_pata_20:punta_pata_20
+  tripode_rebatible/collar_deslizante:trb_collar_deslizante
+  tripode_rebatible/planchuela/collar_tope:trb_tope_planchuela
+  tripode_rebatible/planchuela/collar_pata:trb_collar_pata_planchuela
+  tripode_rebatible/varilla/collar_tope:trb_tope_varilla
+  tripode_rebatible/varilla/collar_pata:trb_collar_pata_varilla
+  tripode_rebatible/varilla/terminal_varilla:trb_terminal_varilla
+  tripode_rebatible/tapa_pata:trb_tapa_pata
+  tripode_rebatible/reforzado/collar_deslizante:trb_collar_deslizante_ref
+  tripode_rebatible/reforzado/planchuela/collar_tope:trb_tope_planchuela_ref
+  tripode_rebatible/reforzado/planchuela/collar_pata:trb_collar_pata_planchuela_ref
+  tripode_rebatible/reforzado/varilla/collar_tope:trb_tope_varilla_ref
+  tripode_rebatible/reforzado/varilla/collar_pata:trb_collar_pata_varilla_ref
+  tripode_rebatible/reforzado/varilla/terminal_varilla:trb_terminal_varilla_ref
+  tripode_rebatible/reforzado/tapa_pata:trb_tapa_pata_ref
   sin_tornillo/calibre_palo:flexible_calibre
   sin_tornillo/prueba_agarre:flexible_prueba
   sin_tornillo/acople:flexible_acople
@@ -87,6 +103,22 @@ LISTA=(
   muebles/esquinero_tabla:mueble_esquinero_tabla
   muebles/guia_cajon:mueble_guia_cajon
   muebles/bolsillo_panel:mueble_bolsillo_panel
+  bridas/recta:brida_recta
+  bridas/recta_pasante:brida_recta_pasante
+  bridas/recta_nervios:brida_recta_nervios
+  bridas/45:brida_45
+  bridas/45_pasante:brida_45_pasante
+  bridas/lateral_pasante:brida_lateral_pasante
+  bridas/lateral_ciega:brida_lateral_ciega
+  bridas/esquinero_2_caras:brida_esquinero_2
+  bridas/esquinero_3_caras:brida_esquinero_3
+  estante_rollos/esquina:rollo_esquina
+  estante_rollos/cuna:rollo_cuna
+  estante_rollos/buje:rollo_buje
+  estante_rollos/tope:rollo_tope
+  domos/2v/conector_0_central:domo2v_conector_0
+  domos/2v/conector_1:domo2v_conector_1
+  domos/2v/conector_2_base:domo2v_conector_2
 )
 
 fallos=0
