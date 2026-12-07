@@ -79,13 +79,6 @@ LISTA=(
   tripode_rebatible/varilla/collar_pata:trb_collar_pata_varilla
   tripode_rebatible/varilla/terminal_varilla:trb_terminal_varilla
   tripode_rebatible/tapa_pata:trb_tapa_pata
-  tripode_rebatible/reforzado/collar_deslizante:trb_collar_deslizante_ref
-  tripode_rebatible/reforzado/planchuela/collar_tope:trb_tope_planchuela_ref
-  tripode_rebatible/reforzado/planchuela/collar_pata:trb_collar_pata_planchuela_ref
-  tripode_rebatible/reforzado/varilla/collar_tope:trb_tope_varilla_ref
-  tripode_rebatible/reforzado/varilla/collar_pata:trb_collar_pata_varilla_ref
-  tripode_rebatible/reforzado/varilla/terminal_varilla:trb_terminal_varilla_ref
-  tripode_rebatible/reforzado/tapa_pata:trb_tapa_pata_ref
   sin_tornillo/calibre_palo:flexible_calibre
   sin_tornillo/prueba_agarre:flexible_prueba
   sin_tornillo/acople:flexible_acople

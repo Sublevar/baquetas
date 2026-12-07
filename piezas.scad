@@ -92,14 +92,6 @@ else if (pieza == "trb_collar_pata_planchuela") collar_pata(tirante = "planchuel
 else if (pieza == "trb_collar_pata_varilla") collar_pata(tirante = "varilla");
 else if (pieza == "trb_tapa_pata")           tapa_pata();
 else if (pieza == "trb_terminal_varilla")    terminal_varilla();
-// reforzadas (mejillas/ojos/lenguas mas gruesos, puente en las horquillas, 2 tornillos de presion)
-else if (pieza == "trb_collar_deslizante_ref") collar_deslizante(reforzado = true);
-else if (pieza == "trb_tope_planchuela_ref") collar_tope(tirante = "planchuela", reforzado = true);
-else if (pieza == "trb_tope_varilla_ref")    collar_tope(tirante = "varilla", reforzado = true);
-else if (pieza == "trb_collar_pata_planchuela_ref") collar_pata(tirante = "planchuela", reforzado = true);
-else if (pieza == "trb_collar_pata_varilla_ref") collar_pata(tirante = "varilla", reforzado = true);
-else if (pieza == "trb_tapa_pata_ref")       tapa_pata(reforzado = true);
-else if (pieza == "trb_terminal_varilla_ref") terminal_varilla(reforzado = true);
 
 
 // --- sin tornillo, para palos de 22 a 24 mm (ver sin_tornillo.scad); salen de pie, boca arriba ---

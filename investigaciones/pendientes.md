@@ -61,12 +61,19 @@ Hirth (versiones anteriores a la estandar `cilindros_calado` + media cana), pata
 - Tornillos de las bisagras: 3/16" pasante con tuerca por fuera (sin alojamiento de tuerca).
   Ver si conviene tuerca autoblocante para regular la friccion.
 - Horquillas en voladizo de ~70 mm en el collar deslizante: probar la resistencia.
-- Version reforzada (`reforzado = true`, piezas `trb_*_ref`): mejillas 7 mm, ojo R11, lenguas
-  10 mm, collares de 55 mm, 2 tornillos de presion apilados y puente entre mejillas por encima
-  de la zona de giro. El puente supone que lo que gira queda siempre del lado z < z_pin del
-  collar (tirantes bajando del tope); si se arma distinto, revisar que no lo toque.
+- Version unica (se saco la reforzada): mejillas 5 mm, ojo R8, lenguas 8 mm, collares de 40 mm,
+  un tornillo de presion. Las mejillas de cada horquilla se unen con un piso de 4 mm
+  (`_trb_piso`) en la base, desde el collar hasta `r_pin - r_giro - luz` (lo que gira apunta
+  hacia abajo o hacia afuera, nunca hacia el collar: se verifico con el armado de 0 a 50 grados).
+  Probar si alcanza contra la flexion lateral de las mejillas.
 - `tapa_pata` y `terminal_varilla` terminan en cupula (`_trb_cupula`, 0 = corte plano) y la boca
   lleva chaflan (`_trb_chaflan`); la pieza se alarga lo que mide la cupula.
+- `terminal_varilla`: la tuerca de 3/16" no pasa por el hueco de la varilla (8 mm), asi que entra
+  por una ranura lateral que sale a la cara del cuerpo (`trb_tuerca_lateral`). Probar que la
+  tuerca entre y que la ranura no debilite el cuerpo.
+  La camisa del terminal va a medida (`trb_d_cuerpo`): Ø 24,4 en vez de 30,3, con 1 mm entre
+  hueco y tuerca, 2,5 mm entre tuerca y cabeza (`_trb_pared_cabeza`) y la cabeza apoyada en un
+  asiento plano (~1,4 mm de rebaje) en vez del avellanado. Mismo tornillo 3/16".
 
 ## Domos (`domos.scad`, nuevo, sin probar, solo compila)
 - 2V radio 1 m verificado contra la tabla conocida: 26 conectores (6 de 5 bocas, 10 de 6, 10 de

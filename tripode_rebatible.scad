@@ -2,6 +2,9 @@ include <config.scad>
 use <hueco_baqueta.scad>
 use <utils/acople.scad>
 use <utils/trigonometria.scad>
+use <utils/avellanado_americano.scad>
+use <utils/avellanado_metrico.scad>
+use <utils/avellanado_whitworth.scad>
 
 /* ============================================================
    TRIPODE REBATIBLE (tipo pie de luz)
@@ -26,7 +29,12 @@ use <utils/trigonometria.scad>
    - collar_pata: corre por la pata y se traba con tornillo de presion
      (ajusta la apertura). 1 horquilla para el otro extremo del tirante.
    - terminal_varilla (solo version "varilla"): acople ciego para la varilla
-     metalica redonda con lengua perforada; van dos por tirante.
+     metalica redonda con lengua perforada; van dos por tirante. La varilla
+     (8 mm) es mas fina que la tuerca del tornillo de presion, asi que la
+     tuerca no puede entrar por el hueco: entra por una ranura lateral que
+     sale a la cara del cuerpo (trb_tuerca_lateral). La camisa se dimensiona
+     a medida (trb_d_cuerpo) en vez de con grosor_baqueta, y la cabeza apoya
+     en un asiento plano en lugar del avellanado: Ø ~24,5 en vez de ~30,3.
    tapa_pata y terminal_varilla terminan en cupula (media elipse) hacia la
    lengua, en vez de un corte plano, y la boca lleva un chaflan.
 
@@ -36,9 +44,10 @@ use <utils/trigonometria.scad>
      "varilla"   : varilla redonda dentro de terminal_varilla; la lengua del
                    terminal entra en la horquilla.
 
-   reforzado = true (todas las piezas): mejillas, ojo y lenguas mas gruesos,
-   collares mas altos, dos tornillos de presion (uno sobre otro) y un puente
-   entre las mejillas de cada horquilla por encima de la zona de giro.
+   Version unica. Las dos mejillas de cada horquilla se unen con un piso en
+   la base (z = 0 a _trb_piso), desde el collar hasta antes de la zona de
+   giro: la horquilla queda en U, sin mejillas sueltas, y el piso apoya en
+   la cama (sin voladizos). Un solo tornillo de presion por collar.
 
    Con los tirantes bajando del tope hacia la pata, SUBIR el collar
    deslizante abre las patas y BAJARLO las pliega. tripode_rebatible() arma
@@ -51,8 +60,7 @@ use <utils/trigonometria.scad>
      tapa_pata y terminal_varilla: pasante en el origen (eje Y), el cuerpo
                   sigue hacia +X y la boca queda en el extremo +X.
    Cada horquilla arranca desde la base (z = 0) y va pegada al collar en toda
-   su altura: se imprime sin soportes (el puente del reforzado es un puente
-   corto, del ancho de la ranura). El collar_tope se puede montar dado vuelta
+   su altura, con el piso en la base: se imprime sin soportes. El collar_tope se puede montar dado vuelta
    si los tirantes tienen que salir hacia arriba.
    ============================================================ */
 
@@ -66,38 +74,56 @@ _trb_prof_pata  = 45;     // profundidad del hueco de tapa_pata
 _trb_prof_var   = 30;     // profundidad del hueco de terminal_varilla
 _trb_cupula     = 0.9;    // largo de la cupula / radio del cuerpo (0 = corte plano)
 _trb_chaflan    = 2;      // chaflan de la boca (mm)
+_trb_piel_tuerca  = 1;    // tuerca lateral: plastico entre el hueco y la tuerca
+_trb_pared_cabeza = 2.5;  // tuerca lateral: plastico entre la tuerca y el asiento de la cabeza
 
-// normal / reforzado
-function trb_r_ojo(ref)    = ref ? 11 : 8;    // material alrededor del pasante
-function trb_e_oreja(ref)  = ref ? 7  : 5;    // espesor de cada mejilla
-function trb_lengua(ref)   = ref ? 10 : 8;    // espesor de las lenguas impresas
-function trb_alto(ref)     = ref ? 55 : 40;   // alto de los collares
-// posiciones de los tornillos de presion (fraccion del alto del collar / del hueco)
-function trb_pos_collar(ref) = ref ? [0.3, 0.7] : [0.5];
-function trb_pos_hueco(ref)  = ref ? [0.3, 0.75] : [0.5];
+_trb_r_ojo      = 8;      // material alrededor del pasante
+_trb_e_oreja    = 5;      // espesor de cada mejilla
+_trb_lengua     = 8;      // espesor de las lenguas impresas
+_trb_alto       = 40;     // alto de los collares
+_trb_piso       = 4;      // piso que une las mejillas en la base de la horquilla
+// posicion del tornillo de presion (fraccion del alto del collar / del hueco)
+_trb_pos_tornillo = [0.5];
 
 /* ---------- MEDIDAS DERIVADAS ---------- */
 function trb_g(diametro = _diametro) =
     grosor_baqueta(diametro, _holgura, _familia_tuerca, _subtipo_tuerca, _medida_tornillo);
-function trb_z_pin(ref) = trb_r_ojo(ref) + 1;                    // pasante sobre la base del collar
-function trb_largo_lengua(ref) = trb_r_ojo(ref) + _trb_luz_giro;  // pasante -> punta de la cupula
+function trb_z_pin() = _trb_r_ojo + 1;                    // pasante sobre la base del collar
+function trb_largo_lengua() = _trb_r_ojo + _trb_luz_giro;  // pasante -> punta de la cupula
 // ranura de la horquilla segun lo que entra en ella
-function trb_ranura(tirante, ref) =
-    (tirante == "planchuela" ? _trb_planchuela[1] : trb_lengua(ref)) + _holgura;
+function trb_ranura(tirante) =
+    (tirante == "planchuela" ? _trb_planchuela[1] : _trb_lengua) + _holgura;
 // radio que barre lo que gira en la horquilla (punta de planchuela o lengua)
-function trb_r_giro(tirante, ref) =
-    tirante == "planchuela" ? norm([_trb_planchuela[0] / 2, _trb_borde_pl]) : trb_r_ojo(ref);
+function trb_r_giro(tirante) =
+    tirante == "planchuela" ? norm([_trb_planchuela[0] / 2, _trb_borde_pl]) : _trb_r_ojo;
 // pasante de la horquilla -> eje del palo (lo que gira no toca el collar)
-function trb_r_pin_tirante(tirante, ref) = trb_g() / 2 + trb_r_giro(tirante, ref) + _trb_luz_giro;
+function trb_r_pin_tirante(tirante) = trb_g() / 2 + trb_r_giro(tirante) + _trb_luz_giro;
 // collar deslizante: con la pata plegada (vertical) la pata pasa por fuera
 // de las horquillas del tope
-function trb_r_pin_pata(tirante, ref) =
-    trb_r_pin_tirante(tirante, ref) + trb_r_ojo(ref) + trb_g() / 2 + _trb_luz_giro;
+function trb_r_pin_pata(tirante) =
+    trb_r_pin_tirante(tirante) + _trb_r_ojo + trb_g() / 2 + _trb_luz_giro;
 function trb_fondo(diametro) = (diametro + _holgura) / 2 + 3;   // deja lugar al cono del fondo
-function trb_h_cupula(diametro) = _trb_cupula * trb_g(diametro) / 2;
+
+// Tornillo de presion con tuerca lateral (hueco mas fino que la tuerca, p. ej. la varilla)
+function trb_tuerca() = datos_tuerca(_familia_tuerca, _subtipo_tuerca, _medida_tornillo);
+function trb_tuerca_lateral(diametro) = diametro + _holgura < trb_tuerca()[0] + 0.6;
+function trb_d_cabeza() =
+    (_familia_tuerca == "UNC" || _familia_tuerca == "UNF") ? diametro_cabeza_americano(_medida_tornillo) :
+    _familia_tuerca == "metrica" ? diametro_cabeza(_medida_tornillo) :
+    diametro_cabeza_whitworth(_medida_tornillo);
+// del eje al asiento plano de la cabeza: hueco + piel + tuerca + pared
+function trb_z_asiento(diametro) =
+    (diametro + _holgura) / 2 + _trb_piel_tuerca + trb_tuerca()[1] + 0.3 + _trb_pared_cabeza;
+// diametro exterior del acople: a medida con tuerca lateral (el asiento de la
+// cabeza entra justo en la camisa), si no el de grosor_baqueta
+function trb_d_cuerpo(diametro) =
+    trb_tuerca_lateral(diametro)
+        ? 2 * norm([trb_z_asiento(diametro), trb_d_cabeza() / 2 + 0.3])
+        : trb_g(diametro);
+function trb_h_cupula(diametro) = _trb_cupula * trb_d_cuerpo(diametro) / 2;
 // pasante -> fondo del hueco (lo que se descuenta del palo)
-function trb_hasta_fondo(diametro, ref) =
-    trb_largo_lengua(ref) + trb_h_cupula(diametro) + trb_fondo(diametro);
+function trb_hasta_fondo(diametro) =
+    trb_largo_lengua() + trb_h_cupula(diametro) + trb_fondo(diametro);
 
 /* Separacion vertical entre el pasante del collar_tope (S) y el del collar
    deslizante (P) para una apertura `a` (grados desde la vertical).
@@ -115,12 +141,16 @@ function trb_separacion(a, L, s, r_ps, r_pt, off) =
    ============================================================ */
 
 // Horquilla: dos mejillas pegadas al collar desde la base hasta `alto`,
-// con el pasante en (r_pin, 0, z_pin) a lo largo de Y.
-// r_giro: radio de lo que gira adentro; el puente (reforzado) arranca por encima.
-module trb_horquilla(x_in, r_pin, ranura, alto, r_giro, ref = false) {
-    e    = trb_e_oreja(ref);
-    r_o  = trb_r_ojo(ref);
-    z_p  = trb_z_pin(ref);
+// con el pasante en (r_pin, 0, z_pin) a lo largo de Y, unidas por un piso
+// en la base. Lo que gira (radio r_giro) apunta siempre hacia abajo o hacia
+// afuera (desde -Z hacia +X, nunca hacia el collar; ver el armado), y al
+// apuntar hacia abajo pasa por z = 0: el piso termina en
+// x = r_pin - r_giro - luz, con un corte vertical.
+module trb_horquilla(x_in, r_pin, ranura, alto, r_giro) {
+    e    = _trb_e_oreja;
+    r_o  = _trb_r_ojo;
+    z_p  = trb_z_pin();
+    x_p  = r_pin - r_giro - _trb_luz_giro;     // fin del piso
     module perfil()
         hull() {
             translate([x_in, 0]) square([1, alto]);
@@ -132,14 +162,10 @@ module trb_horquilla(x_in, r_pin, ranura, alto, r_giro, ref = false) {
             for (s = [-1, 1])
                 translate([0, s * (ranura + e) / 2 + e / 2, 0]) rotate([90, 0, 0])
                     linear_extrude(height = e) perfil();
-            // puente entre mejillas: cierra la horquilla en caja por encima de la zona de giro
-            if (ref)
-                intersection() {
-                    translate([0, ranura / 2 + 0.01, 0]) rotate([90, 0, 0])
-                        linear_extrude(height = ranura + 0.02) perfil();
-                    translate([x_in, -ranura, z_p + r_giro + _trb_luz_giro])
-                        cube([r_pin + r_o, 2 * ranura, alto]);
-                }
+            // piso: une las mejillas en la base (apoya en la cama)
+            if (x_p > x_in)
+                translate([x_in, -ranura / 2 - 0.01, 0])
+                    cube([x_p - x_in, ranura + 0.02, _trb_piso]);
         }
         translate([r_pin, 0, z_p]) rotate([90, 0, 0])
             cylinder(d = _trb_d_pasante, h = ranura + 2 * e + 2, center = true, $fn = 24);
@@ -148,21 +174,19 @@ module trb_horquilla(x_in, r_pin, ranura, alto, r_giro, ref = false) {
 
 // Collar sobre un palo con horquillas y tornillos de presion.
 //   azimuts: hacia donde salen las horquillas
-//   az_tornillo: azimut de los tornillos de presion (lejos de las horquillas);
-//                en el reforzado van dos, uno sobre otro
+//   az_tornillo: azimut del tornillo de presion (lejos de las horquillas)
 //   pasante: false = hueco ciego con piso (el palo termina en el collar)
 module trb_collar(
     r_pin,
     ranura,
     r_giro,
-    ref                = false,
     azimuts            = [0, 120, 240],
     az_tornillo        = 60,
     pasante            = true,
     piso               = 5,
     profundidad_pieza  = _profundidad
 ) {
-    alto  = trb_alto(ref);
+    alto  = _trb_alto;
     r_h   = (_diametro + _holgura) / 2;
     prof  = pasante ? alto + 2 : alto - piso;
     largo = pasante ? alto + 1 : alto;
@@ -175,14 +199,14 @@ module trb_collar(
                     medida_tornillo = _medida_tornillo
                 );
             for (az = azimuts) rotate([0, 0, az])
-                trb_horquilla(r_h + 1, r_pin, ranura, alto, r_giro, ref);
+                trb_horquilla(r_h + 1, r_pin, ranura, alto, r_giro);
         }
         // pasante (o ciego desde arriba) + tornillos de presion
         rotate([0, -90, 0])
             acople_hueco(
                 largo = largo, profundidad_hueco = prof,
                 cantidad_tornillos = 1,
-                posiciones = [for (f = trb_pos_collar(ref)) (f * alto - (largo - prof)) / prof],
+                posiciones = [for (f = _trb_pos_tornillo) (f * alto - (largo - prof)) / prof],
                 angulo_tornillo = az_tornillo - 180,   // 0 = azimut 180
                 profundidad_pieza = profundidad_pieza,
                 diametro = _diametro, holgura = _holgura, poly_n = _poly_n,
@@ -195,7 +219,7 @@ module trb_collar(
 // Cuerpo de revolucion sobre +X desde x = 0: cupula (cuarto de elipse, de 0
 // al radio R en h_c, tangente al cilindro), cilindro y chaflan en la boca.
 module trb_cuerpo_cupula(diametro, largo, h_c, chaflan = _trb_chaflan) {
-    R = trb_g(diametro) / 2;
+    R = trb_d_cuerpo(diametro) / 2;
     n = 12;
     cup = h_c > 0
         ? [for (i = [0 : n]) let(t = 90 * i / n) [R * sin(t), h_c * (1 - cos(t))]]
@@ -206,15 +230,44 @@ module trb_cuerpo_cupula(diametro, largo, h_c, chaflan = _trb_chaflan) {
                            [[R, h_c + largo - chaflan], [R - chaflan, h_c + largo], [0, h_c + largo]]));
 }
 
+// Tornillo de presion con la tuerca metida por una ranura lateral, para
+// huecos mas finos que la tuerca (por adentro no pasa). Mismo marco que
+// hueco_baqueta despues de distribuir_radial: el tornillo sobre +Z, la cara
+// del hueco en z = r_h y la superficie exterior en z = R. La ranura corre
+// hacia +Y hasta salir del cuerpo; la tuerca va girada 30 grados para que
+// el ancho de la ranura sea el de entre caras (no gira al apretar).
+// Impresa de pie (eje del palo vertical) la ranura queda horizontal y su
+// techo es un puente del espesor de la tuerca. La cabeza apoya en un asiento
+// plano a z_as (trb_z_asiento), rebajado lo justo en la camisa.
+module trb_hueco_tuerca_lateral(diametro, R) {
+    r_h    = (diametro + _holgura) / 2;
+    t      = trb_tuerca();
+    r_hex  = (t[0] / 2 + 0.3) / cos(30);
+    esp    = t[1] + 0.3;
+    d_v    = diametro_tornillo_mm(_familia_tuerca, _medida_tornillo) + 1;
+    z_t    = r_h + _trb_piel_tuerca;
+    // vastago: del hueco al exterior
+    translate([0, 0, r_h - 1]) cylinder(d = d_v, h = R - r_h + 2, $fn = 24);
+    // tuerca + ranura hasta afuera
+    hull() for (y = [0, R + 1])
+        translate([0, y, z_t]) rotate([0, 0, 30]) cylinder(r = r_hex, h = esp, $fn = 6);
+    // asiento plano de la cabeza
+    translate([0, 0, trb_z_asiento(diametro)])
+        cylinder(d = trb_d_cabeza() + 0.6, h = R, $fn = 32);
+}
+
 // Acople ciego con lengua perforada: pasante en el origen (eje Y), cupula y
 // cuerpo hacia +X. El fondo del hueco termina en cono para imprimir boca abajo.
 //   impresion = true: de pie, boca contra la cama y la lengua arriba.
-module trb_acople_lengua(diametro, profundidad_hueco, ref = false, impresion = false,
+// Si el hueco es mas fino que la tuerca (varilla), tuerca lateral y camisa a
+// medida (trb_tuerca_lateral / trb_d_cuerpo).
+module trb_acople_lengua(diametro, profundidad_hueco, impresion = false,
                          angulo_tornillo = 90, profundidad_pieza = _profundidad) {
+    lateral = trb_tuerca_lateral(diametro);
     r_h   = (diametro + _holgura) / 2;
-    r_o   = trb_r_ojo(ref);
-    t     = trb_lengua(ref);
-    l_t   = trb_largo_lengua(ref);
+    r_o   = _trb_r_ojo;
+    t     = _trb_lengua;
+    l_t   = trb_largo_lengua();
     h_c   = trb_h_cupula(diametro);
     x0    = l_t + h_c;                 // arranque del cilindro
     fondo = trb_fondo(diametro);
@@ -234,13 +287,19 @@ module trb_acople_lengua(diametro, profundidad_hueco, ref = false, impresion = f
             translate([x0, 0, 0])
                 acople_hueco(
                     largo = largo, profundidad_hueco = profundidad_hueco,
-                    cantidad_tornillos = 1, posiciones = trb_pos_hueco(ref),
+                    cantidad_tornillos = 1,
+                    posiciones = lateral ? [] : _trb_pos_tornillo,
                     angulo_tornillo = angulo_tornillo,
                     profundidad_pieza = profundidad_pieza,
                     diametro = diametro, holgura = _holgura, poly_n = _poly_n,
                     familia_tuerca = _familia_tuerca, subtipo_tuerca = _subtipo_tuerca,
                     medida_tornillo = _medida_tornillo
                 );
+            if (lateral)
+                for (p = _trb_pos_tornillo)
+                    translate([x0 + fondo + p * profundidad_hueco, 0, 0])
+                        rotate([angulo_tornillo, 0, 0])
+                            trb_hueco_tuerca_lateral(diametro, trb_d_cuerpo(diametro) / 2);
             // techo del hueco en cono (sin puente al imprimir boca abajo)
             translate([x0 + fondo, 0, 0]) rotate([0, -90, 0])
                 cylinder(r1 = r_h, r2 = 0, h = r_h, $fn = _poly_n);
@@ -256,27 +315,26 @@ module trb_acople_lengua(diametro, profundidad_hueco, ref = false, impresion = f
    PIEZAS
    ============================================================ */
 
-module collar_deslizante(tirante = "planchuela", reforzado = false) {
-    trb_collar(trb_r_pin_pata(tirante, reforzado), trb_ranura("lengua", reforzado),
-               trb_r_giro("lengua", reforzado), reforzado);
+module collar_deslizante(tirante = "planchuela") {
+    trb_collar(trb_r_pin_pata(tirante), trb_ranura("lengua"), trb_r_giro("lengua"));
 }
 
-module collar_tope(tirante = "planchuela", reforzado = false, pasante = true) {
-    trb_collar(trb_r_pin_tirante(tirante, reforzado), trb_ranura(tirante, reforzado),
-               trb_r_giro(tirante, reforzado), reforzado, pasante = pasante);
+module collar_tope(tirante = "planchuela", pasante = true) {
+    trb_collar(trb_r_pin_tirante(tirante), trb_ranura(tirante), trb_r_giro(tirante),
+               pasante = pasante);
 }
 
-module collar_pata(tirante = "planchuela", reforzado = false) {
-    trb_collar(trb_r_pin_tirante(tirante, reforzado), trb_ranura(tirante, reforzado),
-               trb_r_giro(tirante, reforzado), reforzado, azimuts = [0], az_tornillo = 180);
+module collar_pata(tirante = "planchuela") {
+    trb_collar(trb_r_pin_tirante(tirante), trb_ranura(tirante), trb_r_giro(tirante),
+               azimuts = [0], az_tornillo = 180);
 }
 
-module tapa_pata(reforzado = false, impresion = true) {
-    trb_acople_lengua(_diametro, _trb_prof_pata, reforzado, impresion);
+module tapa_pata(impresion = true) {
+    trb_acople_lengua(_diametro, _trb_prof_pata, impresion);
 }
 
-module terminal_varilla(reforzado = false, impresion = true) {
-    trb_acople_lengua(_trb_d_varilla, _trb_prof_var, reforzado, impresion);
+module terminal_varilla(impresion = true) {
+    trb_acople_lengua(_trb_d_varilla, _trb_prof_var, impresion);
 }
 
 /* ============================================================
@@ -288,23 +346,21 @@ module terminal_varilla(reforzado = false, impresion = true) {
 module tripode_rebatible(
     apertura      = 30,
     tirante       = "planchuela",
-    reforzado     = false,
     largo_tirante = 300,
     pos_collar    = 360,   // con largo_tirante: separacion a 0 grados ~ pos_collar - largo_tirante (> alto del collar)
     largo_pata    = 900,
     largo_poste   = 800
 ) {
-    ref  = reforzado;
-    zp   = trb_z_pin(ref);
-    r_ps = trb_r_pin_pata(tirante, ref);
-    r_pt = trb_r_pin_tirante(tirante, ref);
+    zp   = trb_z_pin();
+    r_ps = trb_r_pin_pata(tirante);
+    r_pt = trb_r_pin_tirante(tirante);
     off  = r_pt;                       // el collar_pata usa la misma horquilla que el tope
-    alto = trb_alto(ref);
+    alto = _trb_alto;
     sep  = trb_separacion(apertura, pos_collar, largo_tirante, r_ps, r_pt, off);
 
-    echo(str("Tripode rebatible (", tirante, ref ? ", reforzado" : "", "): pasante pata a ", r1(r_ps),
+    echo(str("Tripode rebatible (", tirante, "): pasante pata a ", r1(r_ps),
              " mm del eje, tirante a ", r1(r_pt), " mm; pasante -> fondo de la tapa_pata ",
-             r1(trb_hasta_fondo(_diametro, ref)), " mm. Separacion entre pasantes de los collares:"));
+             r1(trb_hasta_fondo(_diametro)), " mm. Separacion entre pasantes de los collares:"));
     for (a = [0 : 10 : 70]) {
         s_a = trb_separacion(a, pos_collar, largo_tirante, r_ps, r_pt, off);
         echo(str("  apertura ", a, " grados -> ",
@@ -314,7 +370,7 @@ module tripode_rebatible(
     }
     if (tirante == "varilla")
         echo(str("  varilla a cortar: ",
-                 r1(largo_tirante - 2 * trb_hasta_fondo(_trb_d_varilla, ref)), " mm"));
+                 r1(largo_tirante - 2 * trb_hasta_fondo(_trb_d_varilla)), " mm"));
 
     assert(!is_undef(sep), str("tripode_rebatible: a ", apertura, " grados el tirante no alcanza"));
 
@@ -322,8 +378,8 @@ module tripode_rebatible(
     n = [-cos(apertura), 0, -sin(apertura)];
 
     % translate([0, 0, -largo_poste / 2]) cylinder(d = _diametro, h = largo_poste, $fn = 32);
-    collar_tope(tirante, ref);
-    translate([0, 0, sep]) collar_deslizante(tirante, ref);
+    collar_tope(tirante);
+    translate([0, 0, sep]) collar_deslizante(tirante);
 
     for (az = [0, 120, 240]) rotate([0, 0, az]) {
         P = [r_ps, 0, zp + sep];
@@ -333,19 +389,19 @@ module tripode_rebatible(
         b = atan2(v[2], v[0]);
 
         translate(P) rotate([0, 90 - apertura, 0]) {
-            tapa_pata(ref, impresion = false);
-            % translate([trb_hasta_fondo(_diametro, ref), 0, 0]) rotate([0, 90, 0])
+            tapa_pata(impresion = false);
+            % translate([trb_hasta_fondo(_diametro), 0, 0]) rotate([0, 90, 0])
                 cylinder(d = _diametro, h = largo_pata, $fn = 32);
         }
         translate(P + (pos_collar - zp) * u) rotate([0, 180 - apertura, 0])
-            collar_pata(tirante, ref);
+            collar_pata(tirante);
 
         if (tirante == "planchuela")
             % hull() for (p = [S, A]) translate(p) rotate([90, 0, 0])
                 cylinder(d = _trb_planchuela[0], h = _trb_planchuela[1], center = true, $fn = 32);
         else {
-            translate(S) rotate([0, -b, 0]) terminal_varilla(ref, impresion = false);
-            translate(A) rotate([0, 180 - b, 0]) terminal_varilla(ref, impresion = false);
+            translate(S) rotate([0, -b, 0]) terminal_varilla(impresion = false);
+            translate(A) rotate([0, 180 - b, 0]) terminal_varilla(impresion = false);
             % translate(S) rotate([0, 90 - b, 0])
                 cylinder(d = _trb_d_varilla, h = norm(v), $fn = 24);
         }
@@ -356,13 +412,13 @@ module tripode_rebatible(
    DEMO
    ============================================================ */
 tripode_rebatible(apertura = 30, tirante = "planchuela");
-translate([1200, 0, 0]) tripode_rebatible(apertura = 30, tirante = "varilla", reforzado = true);
+translate([1200, 0, 0]) tripode_rebatible(apertura = 30, tirante = "varilla");
 
-// piezas sueltas, como se imprimen (arriba normales, abajo reforzadas)
-for (i = [0, 1]) translate([0, -400 - 250 * i, 0]) {
-    collar_deslizante(reforzado = i == 1);
-    translate([200, 0, 0]) collar_tope(reforzado = i == 1);
-    translate([400, 0, 0]) collar_pata(reforzado = i == 1);
-    translate([550, 0, 0]) tapa_pata(reforzado = i == 1);
-    translate([650, 0, 0]) terminal_varilla(reforzado = i == 1);
+// piezas sueltas, como se imprimen
+translate([0, -400, 0]) {
+    collar_deslizante();
+    translate([200, 0, 0]) collar_tope();
+    translate([400, 0, 0]) collar_pata();
+    translate([550, 0, 0]) tapa_pata();
+    translate([650, 0, 0]) terminal_varilla();
 }
