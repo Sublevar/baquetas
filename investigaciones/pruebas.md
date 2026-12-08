@@ -51,7 +51,7 @@ Marcas: **OK** = impresa y anduvo · **sin probar** = solo compila · **—** = 
 ### Sin probar (todo macizo)
 Diagonales y brazos, sin tornillo (`flexible_*`), elementos flex (`elem_*`), muebles, bridas,
 estante de rollos. Domos: `domo2v_conector_*` salen **huecos** (camisas finas + lobulo + nudo
-central de Ø manga + 2 paredes), kit: `stl/<perfil>/domos/2v/` (README fuente en `kits/domo_2v/`); maciza con `aligerado = "no"`.
+central de Ø manga + 2 paredes), kit: `stl/<perfil>/domos/2v/` (con su README); maciza con `aligerado = "no"`.
 
 ## Cambios posteriores a las pruebas (re-verificar al imprimir)
 - **Salida de la cabeza del tornillo** (`hueco_baqueta`, `salida_cabeza`): un cilindro de Ø cabeza

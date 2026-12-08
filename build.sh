@@ -147,9 +147,4 @@ for item in "${LISTA[@]}"; do
     echo "FALLO  $pieza (ver $OUT/$destino.log)"; fallos=$((fallos+1))
   fi
 done
-# kits: el README va junto a los STL de sus piezas (fuente versionada en kits/)
-if [[ -z "$SOLO" || "$SOLO" == domo2v_* ]]; then
-  mkdir -p "$OUT/domos/2v" && cp kits/domo_2v/README.md "$OUT/domos/2v/README.md"
-  echo "ok     $OUT/domos/2v/README.md"
-fi
 exit $((fallos > 0))

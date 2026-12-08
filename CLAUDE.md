@@ -5,7 +5,7 @@
   completo, ni `docker build/run`, ni exportar todas las piezas "para verificar". Una
   comprobacion puntual de una sola pieza que se esta editando (un `openscad -D pieza=...`)
   es aceptable solo si hace falta para no entregar un error de sintaxis; el resto de
-  la compilacion la hace el usuario o GitHub Actions (`.github/workflows/build.yml`).
+  la compilacion la hace el usuario (no hay compilacion automatica en GitHub).
 - Nada de lo nuevo esta probado impreso: no afirmar que "funciona", solo que compila.
 - No hacer commit sin que se pida.
 - Idioma de los comentarios y docs: espanol.

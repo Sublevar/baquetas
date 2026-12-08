@@ -1,6 +1,9 @@
 .DS_Store
 **/.DS_Store
-stl/
+# STL generados por build.sh: no se versionan, salvo los README de los kits
+stl/**
+!stl/**/
+!stl/*/domos/2v/README.md
 
 # caches de python
 __pycache__/

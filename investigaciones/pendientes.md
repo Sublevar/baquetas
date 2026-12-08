@@ -76,7 +76,7 @@ aligeradas, y las demas uniones, estan **sin probar**.
   hueco y tuerca, 2,5 mm entre tuerca y cabeza (`_trb_pared_cabeza`) y la cabeza apoyada en un
   asiento plano (~1,4 mm de rebaje) en vez del avellanado. Mismo tornillo 3/16".
 
-## Domos (`domos.scad`, nuevo, sin probar, solo compila; kit con README en `kits/domo_2v/`)
+## Domos (`domos.scad`, nuevo, sin probar, solo compila; kit con README en `stl/<perfil>/domos/2v/`)
 - 2V radio 1 m verificado contra la tabla conocida: 26 conectores (6 de 5 bocas, 10 de 6, 10 de
   4 en la base), 30 palos A y 35 B. Plan de corte con 1200 mm: 33 baquetas.
 - Los conectores de la base (4 bocas) no tienen pie ni anclaje al piso: pendiente.
@@ -141,8 +141,8 @@ aligeradas, y las demas uniones, estan **sin probar**.
   validar cargas, casos para diagonales y cartelas de muebles.
 
 ## Compilacion
-- `build.sh` funciona en Linux/Docker/CI (usa `openscad` del PATH; la ruta de macOS es solo un
-  respaldo). `Dockerfile` y `.github/workflows/build.yml` agregados, **sin ejecutar en GitHub**.
+- `build.sh` funciona en Linux/Docker (usa `openscad` del PATH; la ruta de macOS es solo un
+  respaldo). Sin compilacion automatica en GitHub (workflow quitado).
 
 ## Junta con burbujas (`junta_T`, piezas `junta_T_burbujas` y `junta_T_burbujas_extremo`, sin probar, solo compilan)
 - Base: la junta hueca (`huso`, CSG exacto). Perforaciones pasantes en Y, corte limpio con chaflan

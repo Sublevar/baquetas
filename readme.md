@@ -46,8 +46,8 @@ en `stl/<perfil>/macizas/`. Detalle pieza por pieza y registro de cada impresion
 + `piezas.scad` + `build.sh`: exportan un STL por pieza en `stl/<perfil>/<tipo>/`
 + `investigaciones/pendientes.md`: advertencias y lo que falta hacer (leer antes de imprimir)
 + `investigaciones/pruebas.md`: que piezas se probaron impresas (maciza / hueca) y registro de pruebas
-+ `kits/domo_2v/README.md`: domo geodesico 2V listo para hacer (cortes, cantidades, ferreteria, armado); `build.sh` lo copia a `stl/<perfil>/domos/2v/` junto a los conectores
-+ `Dockerfile` y `.github/workflows/build.yml`: lo mismo sin instalar nada (Docker) o en la nube (GitHub Actions: un job por perfil, los STL quedan como artefactos de cada ejecucion)
++ `stl/<perfil>/domos/2v/README.md`: domo geodesico 2V listo para hacer (cortes, cantidades, ferreteria, armado), junto a los conectores (unico archivo versionado dentro de `stl/`, ver `.gitignore`)
++ `Dockerfile`: lo mismo sin instalar nada (Docker). No hay compilacion automatica en GitHub
 
         ./build.sh              # todas, perfil pico04
         ./build.sh pico08       # todas, perfil pico08
