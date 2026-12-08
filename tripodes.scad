@@ -2,6 +2,7 @@ include <config.scad>
 use <hueco_baqueta.scad>
 use <utils/acople.scad>
 use <utils/trigonometria.scad>
+use <utils/aligerado.scad>
 
 /* ============================================================
    TRIPODES
@@ -38,6 +39,8 @@ module pie_tripode(
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
     medida_tornillo    = _medida_tornillo
+,
+    aligerado          = _aligerado   // "no" | "huso": camisas finas + lobulo (SIN PROBAR; probado: maciza)
 ) {
     r_h    = (diametro + holgura) / 2;
     fondo  = max(fondo_radial(r_h, pared, apertura, patas),
@@ -45,6 +48,8 @@ module pie_tripode(
     boca_m = fondo + profundidad_hueco;
     boca   = distancia_pieza > 0 ? distancia_pieza : boca_m;
     largo_poste = profundidad_poste + piso_poste;
+    pared = pared_manga(diametro + holgura, profundidad_hueco, _ancho_linea, _pared_manga);
+    D     = grosor_manga(diametro, holgura, pared);
 
     if (boca < boca_m - 0.01)
         echo(str("ADVERTENCIA pie_tripode: distancia_pieza=", boca,
@@ -60,14 +65,20 @@ module pie_tripode(
                 acople_cuerpo(
                     largo = largo_poste, diametro = diametro, holgura = holgura, poly_n = poly_n,
                     familia_tuerca = familia_tuerca, subtipo_tuerca = subtipo_tuerca,
-                    medida_tornillo = medida_tornillo
+                    medida_tornillo = medida_tornillo,
+                    aligerado = aligerado, pared = pared, profundidad_hueco = profundidad_poste,
+                    cantidad_tornillos = cantidad_tornillos, angulo_tornillo = angulo_tornillo_poste
                 );
             for (i = [0 : patas - 1]) marco_pata(i)
                 acople_cuerpo(
                     largo = boca, diametro = diametro, holgura = holgura, poly_n = poly_n,
                     familia_tuerca = familia_tuerca, subtipo_tuerca = subtipo_tuerca,
-                    medida_tornillo = medida_tornillo
+                    medida_tornillo = medida_tornillo,
+                    aligerado = aligerado, pared = pared, profundidad_hueco = profundidad_hueco,
+                    cantidad_tornillos = cantidad_tornillos, angulo_tornillo = angulo_tornillo_pata
                 );
+            // aligerado: nudo central (las camisas finas solo se tocan en el centro)
+            if (aligerado != "no") sphere(d = D + 2 * pared, $fn = 64);
         }
         marco_poste()
             acople_hueco(
@@ -112,6 +123,8 @@ module punta_pata(
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
     medida_tornillo    = _medida_tornillo
+,
+    aligerado          = _aligerado   // "no" | "huso" (SIN PROBAR; probado: maciza)
 ) {
     g     = grosor_baqueta(diametro, holgura, familia_tuerca, subtipo_tuerca, medida_tornillo);
     r_h   = (diametro + holgura) / 2;
@@ -130,7 +143,11 @@ module punta_pata(
                     acople_cuerpo(
                         largo = t_m + ext, diametro = diametro, holgura = holgura, poly_n = poly_n,
                         familia_tuerca = familia_tuerca, subtipo_tuerca = subtipo_tuerca,
-                        medida_tornillo = medida_tornillo
+                        medida_tornillo = medida_tornillo,
+                        aligerado = aligerado,
+                        pared = pared_manga(diametro + holgura, profundidad_hueco, _ancho_linea, _pared_manga),
+                        profundidad_hueco = profundidad_hueco,
+                        cantidad_tornillos = cantidad_tornillos, angulo_tornillo = angulo_tornillo
                     );
                 cylinder(d = d_p, h = espesor_pie, $fn = 48);
             }

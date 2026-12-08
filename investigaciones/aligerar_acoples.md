@@ -3,7 +3,7 @@
 Estado: **implementado como opcion (`_aligerado = "huso"` o `"anillo"`), sin probar impreso, solo compila.**
 Codigo: `utils/aligerado.scad` (reglas + geometria), `baqueta_solida` (`hueco_baqueta.scad`),
 `acople_cuerpo` (`utils/acople.scad`), `juntas.scad`, `acople_pared` (perpendicular) y `pata_base`.
-Piezas de prueba: `*_liviana` en `piezas.scad` (`stl/<perfil>/livianas/`).
+`huso` es el defecto; las macizas para comparar son `*_maciza` en `piezas.scad` (`stl/<perfil>/macizas/`).
 
 ## 1. Diagnostico
 `grosor_baqueta()` = `(diametro + holgura) + ancho_tuerca * 2.5`. Con palo de 24, holgura 0.5
@@ -73,7 +73,7 @@ Medido en STL (pico04):
 Por que analitico: las piezas son cilindros con cargas conocidas (tornillo de presion, palanca del
 palo); las formulas cerradas dan el orden de magnitud correcto, se recalculan solas con el perfil y
 la medida del palo y no agregan dependencias. Para validar una pieza concreta, el siguiente paso
-seria FEA con FreeCAD sobre `junta_doble_liviana.stl`; para explorar formas nuevas del puente,
+seria FEA con FreeCAD sobre `junta_doble.stl` (huso); para explorar formas nuevas del puente,
 SIMP 2D (requiere `python3 -m venv` + `pip install numpy scipy`).
 
 ### Discusion: ¿optimizacion topologica?
@@ -104,9 +104,9 @@ ver `estetica_bioinspirada.md`; otros experimentos en la rama `investigacion/ali
   Solo orientativo: el slicer es la medida real.
 
 ## 5. Siguientes pasos
-1. Imprimir `junta_doble` y `junta_doble_liviana` en PLA con los dos picos; comparar peso y tiempo
+1. Imprimir `junta_doble_maciza` y `junta_doble` (huso) en PLA con los dos picos; comparar peso y tiempo
    en Bambu Studio, apretar el tornillo hasta que patine o se marque y cargar el puente.
-2. Si aguanta: `_aligerado = "anillo"` como defecto en `config.scad`.
+2. Hecho (sin probar impreso): `_aligerado = "huso"` es el defecto en `config.scad`.
 3. Hecho: el huso (lobulo por tornillo) reemplazo al anillo.
 4. Anillo mas bajo: hoy el anillo mantiene Ø`grosor_baqueta` para no cambiar el tornillo de 20 mm;
    la tuerca solo necesita ~r + 2.8 + 2 + cabeza (Ø~41). Con un tornillo mas corto se baja el anillo.

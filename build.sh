@@ -36,16 +36,18 @@ LISTA=(
   juntas/angulo:junta_angulo
   juntas/union_lineal:union_lineal
   juntas/terminal:terminal
-  livianas/junta_doble:junta_doble_liviana
-  livianas/junta_T:junta_T_liviana
-  livianas/union_lineal:union_lineal_liviana
-  livianas/terminal:terminal_liviana
+  macizas/junta_doble:junta_doble_maciza
+  macizas/junta_T:junta_T_maciza
+  macizas/union_lineal:union_lineal_maciza
+  macizas/terminal:terminal_maciza
   livianas/junta_doble_anillo:junta_doble_anillo
   livianas/junta_T_anillo:junta_T_anillo
   livianas/junta_T_burbujas:junta_T_burbujas
   livianas/junta_T_burbujas_extremo:junta_T_burbujas_extremo
   hirth/A:hirth_A
   hirth/B:hirth_B
+  macizas/hirth/A:hirth_A_maciza
+  macizas/hirth/B:hirth_B_maciza
   hirth/tope_A:hirth_tope_A
   hirth/tope_B:hirth_tope_B
   hirth/cil_A:hirth_cil_A
@@ -65,11 +67,11 @@ LISTA=(
   hirth/plano_pas_A:hirth_plano_pas_A
   hirth/plano_pas_B:hirth_plano_pas_B
   patas/base:pata_base
-  livianas/pata_base:pata_base_liviana
+  macizas/pata_base:pata_base_maciza
   patas/rotula_vastago:rotula_vastago
   patas/rotula_copa:rotula_copa
   apoyos/pared_perpendicular:pared_perpendicular
-  livianas/pared_perpendicular:pared_perpendicular_liviana
+  macizas/pared_perpendicular:pared_perpendicular_maciza
   apoyos/pared_paralelo:pared_paralelo
   apoyos/estante_un_brazo:estante_un_brazo
   apoyos/estante_esquinero:estante_esquinero
@@ -82,6 +84,10 @@ LISTA=(
   tripodes/hub_4_patas:tripode_4
   tripodes/punta_pata_25:punta_pata_25
   tripodes/punta_pata_20:punta_pata_20
+  macizas/tripodes/hub_3_patas:tripode_3_maciza
+  macizas/tripodes/hub_4_patas:tripode_4_maciza
+  macizas/tripodes/punta_pata_25:punta_pata_25_maciza
+  macizas/tripodes/punta_pata_20:punta_pata_20_maciza
   tripode_rebatible/collar_deslizante:trb_collar_deslizante
   tripode_rebatible/planchuela/collar_tope:trb_tope_planchuela
   tripode_rebatible/planchuela/collar_pata:trb_collar_pata_planchuela
@@ -89,6 +95,12 @@ LISTA=(
   tripode_rebatible/varilla/collar_pata:trb_collar_pata_varilla
   tripode_rebatible/varilla/terminal_varilla:trb_terminal_varilla
   tripode_rebatible/tapa_pata:trb_tapa_pata
+  macizas/tripode_rebatible/collar_deslizante:trb_collar_deslizante_maciza
+  macizas/tripode_rebatible/planchuela/collar_tope:trb_tope_planchuela_maciza
+  macizas/tripode_rebatible/planchuela/collar_pata:trb_collar_pata_planchuela_maciza
+  macizas/tripode_rebatible/varilla/collar_tope:trb_tope_varilla_maciza
+  macizas/tripode_rebatible/varilla/collar_pata:trb_collar_pata_varilla_maciza
+  macizas/tripode_rebatible/tapa_pata:trb_tapa_pata_maciza
   sin_tornillo/calibre_palo:flexible_calibre
   sin_tornillo/prueba_agarre:flexible_prueba
   sin_tornillo/acople:flexible_acople
@@ -135,4 +147,9 @@ for item in "${LISTA[@]}"; do
     echo "FALLO  $pieza (ver $OUT/$destino.log)"; fallos=$((fallos+1))
   fi
 done
+# kits: el README va junto a los STL de sus piezas (fuente versionada en kits/)
+if [[ -z "$SOLO" || "$SOLO" == domo2v_* ]]; then
+  mkdir -p "$OUT/domos/2v" && cp kits/domo_2v/README.md "$OUT/domos/2v/README.md"
+  echo "ok     $OUT/domos/2v/README.md"
+fi
 exit $((fallos > 0))

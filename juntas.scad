@@ -541,7 +541,9 @@ module union_lineal(
                 cantidad_tornillos    = cantidad_tornillos,
                 profundidad_pieza     = profundidad_pieza,
                 largo_hueco_principal = ancho_baqueta,
-                desface_centro        = [0, 0, -ancho_baqueta],
+                // espejo del primero (en este marco z local = x): antes valia
+                // -ancho_baqueta y el hueco caia encima del primero (faltaba el segundo)
+                desface_centro        = [desface_centro[0], desface_centro[1], -desface_centro[2]],
                 diametro              = diametro,
                 holgura               = holgura_b,
                 poly_n                = poly_n,

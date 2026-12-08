@@ -2,6 +2,7 @@ include <config.scad>
 use <hueco_baqueta.scad>
 use <utils/acople.scad>
 use <utils/trigonometria.scad>
+use <utils/aligerado.scad>
 
 /* ============================================================
    DOMOS GEODESICOS CON BAQUETAS
@@ -144,7 +145,8 @@ function domo_marco(dm, i) =
 module domo_conector_dm(dm, T, tipo, impresion = true, detalle = true,
                         profundidad_hueco = _domo_prof, pared = _pared_min,
                         angulo_tornillo = 180,      // 180: tornillo hacia adentro del domo
-                        profundidad_pieza = _profundidad) {
+                        profundidad_pieza = _profundidad,
+                        aligerado = _aligerado) {   // "no" | "huso": camisas finas + lobulo (SIN PROBAR)
     assert(tipo < len(T), str("domo_conector: tipo ", tipo, " no existe (hay ", len(T), ")"));
     i    = T[tipo][0];
     M    = domo_marco(dm, i);
@@ -152,18 +154,23 @@ module domo_conector_dm(dm, T, tipo, impresion = true, detalle = true,
     g    = grosor_baqueta(_diametro, _holgura, _familia_tuerca, _subtipo_tuerca, _medida_tornillo);
     f    = domo_fondo(T, pared);
     boca = f + profundidad_hueco;
+    pared = pared_manga(_diametro + _holgura, profundidad_hueco, _ancho_linea, _pared_manga);
+    // nudo central: macizo Ø g, o con aligerado un nudo de Ø manga + 2 paredes
+    d_nudo = aligerado == "no" ? g : grosor_manga(_diametro, _holgura, pared) + 2 * pared;
 
     module boca_en(d) rotate([0, 0, atan2(d[1], d[0])]) rotate([0, -asin(d[2]), 0]) children();
 
     module pieza()
         difference() {
             union() {
-                sphere(d = g, $fn = 2 * _poly_n);
+                sphere(d = d_nudo, $fn = aligerado == "no" ? 2 * _poly_n : 64);
                 for (d = dirs) boca_en(d)
                     acople_cuerpo(
                         largo = boca, diametro = _diametro, holgura = _holgura, poly_n = _poly_n,
                         familia_tuerca = _familia_tuerca, subtipo_tuerca = _subtipo_tuerca,
-                        medida_tornillo = _medida_tornillo
+                        medida_tornillo = _medida_tornillo,
+                        aligerado = aligerado, pared = pared, profundidad_hueco = profundidad_hueco,
+                        cantidad_tornillos = 1, angulo_tornillo = angulo_tornillo
                     );
             }
             if (detalle)
@@ -180,7 +187,8 @@ module domo_conector_dm(dm, T, tipo, impresion = true, detalle = true,
 
     // impresion: cara exterior contra la cama, con un rebaje plano para apoyar
     if (impresion) {
-        z = g / 2 - _domo_rebaje;
+        // el rebaje se mide desde el exterior del nudo (cara de afuera del domo)
+        z = d_nudo / 2 - _domo_rebaje;
         translate([0, 0, z]) intersection() {
             rotate([180, 0, 0]) pieza();
             translate([-2 * boca, -2 * boca, -z]) cube(4 * boca);
@@ -190,10 +198,12 @@ module domo_conector_dm(dm, T, tipo, impresion = true, detalle = true,
 }
 
 module domo_conector(tipo = 0, frecuencia = _domo_frecuencia, corte = _domo_corte,
-                     impresion = true, profundidad_hueco = _domo_prof, angulo_tornillo = 180) {
+                     impresion = true, profundidad_hueco = _domo_prof, angulo_tornillo = 180,
+                     aligerado = _aligerado) {
     dm = domo_datos(frecuencia, corte);
     domo_conector_dm(dm, domo_tipos(dm), tipo, impresion = impresion,
-                     profundidad_hueco = profundidad_hueco, angulo_tornillo = angulo_tornillo);
+                     profundidad_hueco = profundidad_hueco, angulo_tornillo = angulo_tornillo,
+                     aligerado = aligerado);
 }
 
 /* ---------- RADIO Y PLAN DE CORTE ---------- */

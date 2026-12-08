@@ -54,11 +54,12 @@ _pared_min       = 3;
               En las juntas el puente queda hueco por dentro.
    "anillo" = los mismos husos + almas en cruz en vez del puente (esqueleto,
               mas ahorro, aspecto de nervios).
-   Si las pruebas dan bien, pasa a ser el defecto.
+   "huso" es el defecto (sin probar impreso). Las macizas salen como
+   piezas *_maciza en piezas.scad (aligerado = "no").
    Lo usan juntas.scad, acople_pared y pata_base (via acople_cuerpo) y las
-   piezas *_liviana (huso) y *_anillo de piezas.scad.
+   piezas *_maciza y *_anillo de piezas.scad.
    Investigacion: investigaciones/aligerar_acoples.md                  */
-_aligerado       = "no";   // "no" | "huso" | "anillo"
+_aligerado       = "huso";   // "no" | "huso" | "anillo"
 _pared_manga     = 0;      // pared de la manga fina (mm); 0 = automatica
 _alma            = 0;      // espesor de las almas del puente (mm); 0 = automatico
 

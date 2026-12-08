@@ -1,5 +1,6 @@
 use <hueco_baqueta.scad>
 use <utils/acople.scad>
+use <utils/aligerado.scad>
 
 /* ============================================================
    JUNTA HIRTH
@@ -14,7 +15,16 @@ use <utils/acople.scad>
    enfrentarla a la A.
 
    ESTANDAR: junta_hirth() sin argumentos = modo "cilindros_calado" con
-   forma_tope = "media_cana" (piezas hirth_A / hirth_B).
+   forma_tope = "media_cana" (piezas hirth_A / hirth_B): amplio rango con tope en U.
+   NO confundir con "cilindros_inv" / "plano" (giro libre en 360).
+   ALIGERADO (solo "cilindros_calado", defecto _aligerado de config.scad = "huso";
+   SIN PROBAR; maciza: hirth_A_maciza / hirth_B_maciza):
+     - palo: camisa fina + lobulos de los dos tornillos de presion (+-Z) y una quilla
+       plana abajo (apoyo en la cama, sin soportes);
+     - puente disco -> tope: el hull usa la camisa fina y se vacia por dentro (cavidad
+       cerrada con piel de una pared, debajo del plano de union).
+     El disco bajo los dientes y el tornillo central quedan macizos. El tope y los
+     angulos (w = g/2 + luz) no cambian.
 
    UN SOLO SCRIPT, seis modos (junta_hirth(modo = ...)):
      "tope"         dientes hundidos dentro de una pared de tope (diseno original),
@@ -455,11 +465,15 @@ module hirth_cil_mitad(
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
     medida_tornillo    = _medida_tornillo,
-    medida_central     = _medida_central
+    medida_central     = _medida_central,
+    aligerado          = "no"     // "no" | "huso" (junta_hirth lo usa solo en "cilindros_calado")
 ) {
     a     = prof_diente / 2;
     g     = grosor_baqueta(diametro, holgura, familia_tuerca, subtipo_tuerca, medida_tornillo);
     base  = base_ > 0 ? base_ : g / 2;     // alto del cilindro = radio del acople
+    liviano = aligerado != "no";
+    p_al  = pared_manga(diametro + holgura, profundidad_hueco, _ancho_linea, _pared_manga);
+    D_al  = grosor_manga(diametro, holgura, p_al);
     x_in  = x_palo;
     zc    = -base + g / 2;   // eje del palo (= 0 con la base automatica: a la altura de los dientes)
     w     = hirth_calado_w(luz_tope, diametro, holgura, familia_tuerca, subtipo_tuerca, medida_tornillo);
@@ -468,13 +482,40 @@ module hirth_cil_mitad(
     largo = calado ? max(radio + largo_extra, d + profundidad_hueco) : radio + largo_extra;
     if (calado) assert(d > radio, str("hirth calado: d_tope (", d, ") tiene que ser mayor que el radio (", radio, ")"));
 
-    module palo(l)
+    // lobulos = false: sin lobulos de tornillo (tramo del palo dentro del hull del puente)
+    module palo(l, lobulos = true)
         translate([x_in, 0, zc])
-            acople_cuerpo(
-                largo = l - x_in, diametro = diametro, holgura = holgura,
-                poly_n = poly_n, familia_tuerca = familia_tuerca,
-                subtipo_tuerca = subtipo_tuerca, medida_tornillo = medida_tornillo
-            );
+            if (!liviano)
+                acople_cuerpo(
+                    largo = l - x_in, diametro = diametro, holgura = holgura,
+                    poly_n = poly_n, familia_tuerca = familia_tuerca,
+                    subtipo_tuerca = subtipo_tuerca, medida_tornillo = medida_tornillo
+                );
+            else hull() {
+                // estaciones iguales a las de acople_hueco (mismo largo y profundidad)
+                acople_cuerpo(
+                    largo = l - x_in, diametro = diametro, holgura = holgura,
+                    poly_n = poly_n, familia_tuerca = familia_tuerca,
+                    subtipo_tuerca = subtipo_tuerca, medida_tornillo = medida_tornillo,
+                    aligerado = aligerado, pared = p_al, posiciones = lobulos ? [0.5] : [],
+                    profundidad_hueco = profundidad_hueco,
+                    cantidad_tornillos = cantidad_tornillos, angulo_tornillo = angulo_tornillo
+                );
+                // quilla: la camisa fina no llega a la cama; apoyo plano en z = -base
+                translate([0, -D_al / 4, -base - zc]) cube([l - x_in, D_al / 2, 0.01]);
+            }
+
+    // calado aligerado: vaciado cerrado del puente disco -> tope, debajo del plano
+    // de union, con piel p_al (lejos del tornillo central y del hueco del palo)
+    module cavidad_puente()
+        intersection() {
+            hull() {
+                translate([0, 0, -base + p_al]) cylinder(r = radio - p_al, h = base - a - 2 * p_al, $fn = 96);
+                translate([x_in, 0, zc]) rotate([0, 90, 0]) cylinder(d = D_al - 2 * p_al, h = d - x_in - p_al, $fn = 64);
+            }
+            translate([radio + p_al, -200, -base + p_al])
+                cube([d - 2 * p_al - radio, 400, base - a - 2 * p_al]);
+        }
 
     difference() {
         union() {
@@ -484,7 +525,7 @@ module hirth_cil_mitad(
                     hull() {
                         translate([0, 0, -base]) cylinder(r = radio, h = base - a, $fn = 96);
                         // calado: el hull llega solo hasta el tope, despues sigue el palo solo
-                        palo(calado ? d : largo);
+                        palo(calado ? d : largo, !calado);
                     }
                     if (calado) palo(largo);
                 }
@@ -509,6 +550,7 @@ module hirth_cil_mitad(
         // tornillo central 1/4": cabeza avellanada en una mitad, tuerca en la otra
         hirth_tornillo_central(con_tuerca, -base, -base, a + 1,
                                familia_tuerca, subtipo_tuerca, medida_central);
+        if (calado && liviano) cavidad_puente();
     }
 }
 
@@ -529,7 +571,8 @@ module junta_hirth_cil(
     d_tope        = 0,
     angulo_min    = 45,
     forma_tope    = "v",
-    luz_tope      = 1
+    luz_tope      = 1,
+    aligerado     = "no"
 ) {
     paso = 360 / n_dientes;
     if (calado) {
@@ -549,7 +592,7 @@ module junta_hirth_cil(
         hirth_cil_mitad(con_tuerca = con_tuerca, fase = fase, radio = radio,
                         n_dientes = n_dientes, prof_diente = prof_diente, x_palo = x_palo, r_corte = r_corte,
                         calado = calado, d_tope = d_tope, angulo_min = angulo_min,
-                        forma_tope = forma_tope, luz_tope = luz_tope);
+                        forma_tope = forma_tope, luz_tope = luz_tope, aligerado = aligerado);
 
     module b_ensamblada(extra = 0)
         translate([0, 0, holgura_axial + extra])
@@ -770,7 +813,8 @@ module junta_hirth(
     d_tope        = 0,
     angulo_min    = 45,
     forma_tope    = "media_cana",
-    alinear_ejes  = undef   // undef: true en "tope", false en "plano" y "cilindros_inv"
+    alinear_ejes  = undef,  // undef: true en "tope", false en "plano" y "cilindros_inv"
+    aligerado     = _aligerado   // solo "cilindros_calado" (el resto queda macizo)
 ) {
     if (modo == "tope")
         junta_hirth_tope(pasos = pasos, vista = vista, holgura_axial = holgura_axial,
@@ -789,7 +833,7 @@ module junta_hirth(
         junta_hirth_cil(pasos = pasos, vista = vista, holgura_axial = holgura_axial,
                         separacion = separacion, radio = radio, n_dientes = n_dientes,
                         prof_diente = prof_diente, calado = true, d_tope = d_tope,
-                        angulo_min = angulo_min, forma_tope = forma_tope);
+                        angulo_min = angulo_min, forma_tope = forma_tope, aligerado = aligerado);
     else if (modo == "cilindros_inv")
         junta_hirth_plana(pasos = pasos, vista = vista, holgura_axial = holgura_axial,
                           separacion = separacion, radio = radio, n_dientes = n_dientes,

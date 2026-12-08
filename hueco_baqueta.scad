@@ -220,7 +220,8 @@ module hueco_baqueta(
     hueco_principal       = hueco_principal,
     desface_centro        = desface_centro,
     agujero_cara_actual   = true,
-    agujero_cara_opuesta  = true
+    agujero_cara_opuesta  = true,
+    salida_cabeza         = -1      // largo libre hacia afuera de la cabeza (mm); -1 = profundidad_pieza
 ) {
     d_ = diametro + holgura;
     r_ = d_ / 2;
@@ -279,6 +280,20 @@ module hueco_baqueta(
             translate([0, 0, radio_exterior_ - r_])
                 rotate([0, 180, 0])
                     avellanado_tuerca(familia_tuerca, medida_tornillo, profundidad_avellano_);
+
+    // Salida de la cabeza: el avellanado solo va hacia adentro desde g/2. Sin esto
+    //  - en el huso la cara plana del lobulo queda coplanar con la tapa del
+    //    avellanado y el booleano deja una piel que tapa la cabeza;
+    //  - en la junta_T el hull hacia la rama pasa por encima de los tornillos
+    //    principales (cuna de 1.5-3.5 mm), tambien en la maciza.
+    // Se vacia un cilindro de O cabeza hacia afuera, del largo del tornillo (el
+    // lugar que hace falta para meterlo). Donde el camino ya estaba libre no cambia nada.
+    salida_ = salida_cabeza < 0 ? profundidad_pieza : salida_cabeza;
+    if (agujero_cara_opuesta && salida_ > 0)
+        distribuir_radial(cantidad_tornillos, r_, angulo_tornillo)
+            translate([0, 0, radio_exterior_ - r_ - 0.01])
+                cylinder(d = diametro_cabeza_familia(familia_tuerca, medida_tornillo) + 0.6,
+                         h = salida_ + 0.01, $fn = 32);
 }
 
 /* ============================================================

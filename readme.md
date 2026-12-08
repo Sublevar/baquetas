@@ -6,11 +6,32 @@
 para pico 0.4 o menos holguras de 0.5 mm estan bien
 para picos de 0.8 esrecomendabl e subir la holgura
 
+## estado de pruebas (impresas)
+Por defecto las piezas salen **huecas** (`_aligerado = "huso"`); las macizas salen como `*_maciza`
+en `stl/<perfil>/macizas/`. Detalle pieza por pieza y registro de cada impresion:
+`investigaciones/pruebas.md` (actualizar los dos al probar algo).
+
+| pieza / grupo | maciza | hueca / aligerada |
+|---|---|---|
+| `junta_T` | **probada OK** | sin probar (hueca, anillo, burbujas) |
+| `junta_doble` a 90 | **probada OK** | sin probar (hueca, anillo) |
+| otras juntas (`doble_linea`, `array_*`, `angulo`, `union_lineal`, `terminal`) | sin probar | sin probar |
+| Hirth | **probada OK** (versiones anteriores al estandar) | — |
+| Hirth estandar (`hirth_A/B`: calado con tope en U, amplio rango) | sin probar (`hirth_A/B_maciza`) | sin probar (`hirth_A/B`, defecto) |
+| Hirth de giro 360 (`hirth_inv*`, `hirth_plano*`) y otros modos nuevos | sin probar | — |
+| patas (`pata_base`, rotula) | **probada OK** | sin probar (`pata_base`) |
+| apoyos | **probada OK** | sin probar (`pared_perpendicular`) |
+| tripode (hub y puntas) | **probada OK** | sin probar |
+| tripode rebatible (collares, topes, `tapa_pata`) | **probada OK** | sin probar |
+| tripode rebatible `terminal_varilla` | **probada OK** | — (ya va a medida) |
+| domo 2V (conectores, kit en `stl/<perfil>/domos/2v/`) | sin probar | sin probar |
+| diagonales, sin tornillo, elementos flex, muebles, bridas, porta rollos | sin probar | — |
+
 ## estructura y uso
 + `config.scad`: valores comunes y perfiles de impresion (`pico04`, `pico08`)
 + `juntas.scad`, `hirth.scad` (un solo script; estandar = `junta_hirth()` sin argumentos: `cilindros_calado` con `forma_tope = "media_cana"`, piezas `hirth_A`/`hirth_B`; `junta_hirth(modo = "tope" | "cilindros" | "cilindros_90" | "cilindros_calado" | "cilindros_inv" | "plano")`: tope con pared; cilindros macizos con hull + cilindro que niega los dientes + union de dientes, palos libres solo entre 150 y 210 grados; `cilindros_90` libres desde 90 grados; `cilindros_calado` con tope en V invertida, angulo minimo 2*atan(w/d); `cilindros_inv` y `plano` con dientes en la cara plana y giro libre en 360; `alinear_ejes` pone los ejes de los dos palos en el mismo plano (por defecto en `tope`, opcional en `cilindros_inv`/`plano`; los cilindros ya lo estan); tornillo central pasante), `patas.scad`, `apoyos.scad`: piezas (cada una trae una demo al abrirla)
 + `hueco_baqueta.scad` y `utils/`: huecos, tuercas y avellanados
-+ `utils/aligerado.scad` + `_aligerado` en `config.scad`: cuerpo liviano `"huso"` (manga fina + lobulo ovalado por tornillo, liso; puente hueco en las juntas) o `"anillo"` (husos + almas, esqueleto); `"no"` por defecto, piezas de prueba `*_liviana` y `*_anillo` (sin probar; ver `investigaciones/aligerar_acoples.md`)
++ `utils/aligerado.scad` + `_aligerado` en `config.scad`: cuerpo liviano `"huso"` (manga fina + lobulo ovalado por tornillo, liso; puente hueco en las juntas) o `"anillo"` (husos + almas, esqueleto); `"huso"` por defecto, macizas como `*_maciza`, esqueleto `*_anillo` (sin probar; ver `investigaciones/aligerar_acoples.md`)
 + `diagonales.scad`: acoples con diagonal a cualquier angulo y brazos (angulo 90)
 + `tripodes.scad`: hub de patas (`pie_tripode`) y zapata (`punta_pata`)
 + `bridas.scad`: conectores tipo sombrero para madera y otras superficies (tornillo para madera avellanado): `brida_sombrero` (recta, inclinada, pasante, con nervios), `brida_lateral` (baqueta paralela a la superficie) y `brida_esquinero` (rincon interior de caja, 2 o 3 caras)
@@ -24,6 +45,8 @@ para picos de 0.8 esrecomendabl e subir la holgura
 + `muebles.scad`: con tornillo de presion, para armar estantes, cajones y paneles entre 4 palos: `esquinero_tabla`, `guia_cajon`, `bolsillo_panel` (esquinero triangular de 3 agujeros, sin cantos; propuesta y pendientes en `investigaciones/propuesta_muebles.md`; sin probar impresas)
 + `piezas.scad` + `build.sh`: exportan un STL por pieza en `stl/<perfil>/<tipo>/`
 + `investigaciones/pendientes.md`: advertencias y lo que falta hacer (leer antes de imprimir)
++ `investigaciones/pruebas.md`: que piezas se probaron impresas (maciza / hueca) y registro de pruebas
++ `kits/domo_2v/README.md`: domo geodesico 2V listo para hacer (cortes, cantidades, ferreteria, armado); `build.sh` lo copia a `stl/<perfil>/domos/2v/` junto a los conectores
 + `Dockerfile` y `.github/workflows/build.yml`: lo mismo sin instalar nada (Docker) o en la nube (GitHub Actions: un job por perfil, los STL quedan como artefactos de cada ejecucion)
 
         ./build.sh              # todas, perfil pico04

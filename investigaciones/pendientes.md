@@ -1,8 +1,9 @@
 # Pendientes y advertencias
 
-Estado: todo compila en OpenSCAD. **Probadas impresas:** juntas basicas (`juntas.scad`), juntas
-Hirth (versiones anteriores a la estandar `cilindros_calado` + media cana), patas, apoyos y tripodes.
-**Sin probar:** todo lo demas (lo listado abajo).
+Estado: todo compila en OpenSCAD. **Estado de pruebas pieza por pieza: `pruebas.md`** (actualizarlo
+al imprimir). Probadas, todas macizas: `junta_T`, `junta_doble` a 90, patas, apoyos, tripodes,
+tripode rebatible y Hirth (versiones anteriores al estandar). Las versiones huecas (defecto) y
+aligeradas, y las demas uniones, estan **sin probar**.
 
 ## Muebles (`muebles.scad`)
 - **Alta probabilidad de que se rompan.** Las placas planas de `esquinero_tabla`, `guia_cajon`
@@ -51,7 +52,7 @@ Hirth (versiones anteriores a la estandar `cilindros_calado` + media cana), pata
   fuerza asiento pasante y niega los dientes con r_corte = radio + 10 como `cilindros_90`, asi que
   se pierde el giro libre en 360. **Verificar `vista = "choque"`** en tope (pasos 6) y en inv
   alineado (pasos 6 = 90 grados): tiene que salir vacia.
-## Tripode rebatible (`tripode_rebatible.scad`, nuevo, sin probar, solo compila)
+## Tripode rebatible (`tripode_rebatible.scad`, probado impreso, macizo)
 - Topologia: patas articuladas en el collar de ARRIBA (deslizante), tirantes desde el collar de
   ABAJO (tope fijo) hasta un `collar_pata` regulable. Con los tirantes bajando del tope hacia la
   pata, **subir el collar deslizante abre las patas y bajarlo las pliega** (ver la tabla del echo).
@@ -75,7 +76,7 @@ Hirth (versiones anteriores a la estandar `cilindros_calado` + media cana), pata
   hueco y tuerca, 2,5 mm entre tuerca y cabeza (`_trb_pared_cabeza`) y la cabeza apoyada en un
   asiento plano (~1,4 mm de rebaje) en vez del avellanado. Mismo tornillo 3/16".
 
-## Domos (`domos.scad`, nuevo, sin probar, solo compila)
+## Domos (`domos.scad`, nuevo, sin probar, solo compila; kit con README en `kits/domo_2v/`)
 - 2V radio 1 m verificado contra la tabla conocida: 26 conectores (6 de 5 bocas, 10 de 6, 10 de
   4 en la base), 30 palos A y 35 B. Plan de corte con 1200 mm: 33 baquetas.
 - Los conectores de la base (4 bocas) no tienen pie ni anclaje al piso: pendiente.
@@ -95,16 +96,37 @@ Hirth (versiones anteriores a la estandar `cilindros_calado` + media cana), pata
   arriba y el apriete de los tornillos de presion de las esquinas. Probar si hace falta una cruz
   (diagonal) atras.
 
-## Aligerado (`_aligerado = "huso" | "anillo"`, nuevo, sin probar, solo compila)
+## Aligerado (`_aligerado = "huso"` por defecto | `"anillo"` | `"no"`, sin probar, solo compila)
 - Huso: manga fina (pico04 3.6 mm, pico08 4.25 mm) + un lobulo por tornillo que llega al exterior
   de siempre, todo en un hull (seccion ovalada, lisa). En las juntas el puente queda hueco por
   dentro (cavidad cerrada). `junta_doble` 104 -> 55.4 cm³, `junta_T` 205 -> 86.1 cm³ (STL, pico04).
   `anillo` = husos + almas en cruz (esqueleto). Investigacion: `aligerar_acoples.md`.
-- Piezas de prueba: `*_liviana` (huso): `junta_doble`, `junta_T`, `union_lineal`, `terminal`,
-  `pata_base`, `pared_perpendicular`; `junta_doble_anillo` y `junta_T_anillo` (esqueleto).
-- **A probar:** imprimir maciza vs liviana en PLA con los dos picos; peso y tiempo en el slicer,
+- **`huso` es el defecto** (`_aligerado = "huso"` en `config.scad`): `junta_doble`, `junta_T`,
+  `union_lineal`, `terminal`, `pata_base`, `pared_perpendicular` y tambien `junta_doble_linea`,
+  `junta_array_*` y `junta_angulo` salen huecas (estas ultimas nunca revisadas en huso).
+  Macizas para comparar: `*_maciza` (`stl/<perfil>/macizas/`). Esqueleto: `junta_doble_anillo`,
+  `junta_T_anillo`.
+- **Tambien huecos por defecto (dic 2026, sin probar):** tripode (`pie_tripode`, `punta_pata`),
+  tripode rebatible (collares y `tapa_pata`; `terminal_varilla` no cambia) y conectores del domo.
+  Las versiones probadas (macizas) salen como `*_maciza` (`stl/<perfil>/macizas/...`).
+  Revisar: en el hub del tripode y en el domo las camisas finas se unen solo por un nudo esferico
+  central (Ø manga + 2 paredes): probar que esa union aguante.
+- **Hirth estandar hueca (dic 2026, sin probar):** `hirth_A/B` (`cilindros_calado` + media cana)
+  salen huecas: palo de camisa fina con lobulos de los dos tornillos (+-Z) y una quilla plana
+  abajo para imprimir sin soportes; el puente disco -> tope vaciado por dentro (cavidad cerrada,
+  techo plano de ~21 mm de puente). Disco, dientes, tope y angulos sin cambios. Macizas:
+  `hirth_A/B_maciza`. Los modos de 360 (`cilindros_inv`, `plano`) siguen macizos.
+  Posible mejora: con la camisa fina el medio ancho del palo baja de g/2 a manga/2, asi que w
+  (y el angulo minimo) podria achicarse; hoy se dejo igual.
+- **Arreglado: la cabeza del tornillo quedaba tapada.** El avellanado iba solo hacia adentro desde
+  g/2: en el huso la cara plana del lobulo quedaba coplanar con su tapa (piel encima) y en la
+  `junta_T` el hull hacia la rama pasaba por encima de los tornillos principales (tambien en la
+  maciza). Ahora `hueco_baqueta` vacia una salida de Ø cabeza hacia afuera, del largo del tornillo
+  (`salida_cabeza`, -1 = `profundidad_pieza`). Afecta a todo lo que usa `hueco_baqueta` /
+  `acople_hueco`; solo quita material que ya impedia meter el tornillo. Revisar en el STL.
+- **A probar:** imprimir maciza vs hueca en PLA con los dos picos; peso y tiempo en el slicer,
   apriete del tornillo (que el lobulo y la manga no se abran), carga del puente y el techo de la
-  cavidad cerrada. Si aguanta, `huso` pasa a defecto.
+  cavidad cerrada.
 - `junta_angulo`: el cuerpo A recibe `angulo_tornillo = 180` porque su hueco va volteado
   (`rotate([0,180,90])`); verificar con 1 o 3 tornillos que lobulo y tornillo coincidan.
 - Pendiente: lobulo mas bajo con tornillo mas corto, y extender a hirth, diagonales y el resto.
@@ -146,3 +168,7 @@ Hirth (versiones anteriores a la estandar `cilindros_calado` + media cana), pata
 
 - La optimizacion topologica (devkit SIMP en Docker) quedo en la rama `investigacion/topologia`;
   se saco de main porque el resultado de la `junta_T` no sirvio.
+
+## Union lineal
+- Arreglado: el hueco del segundo palo caia encima del primero (`desface_centro = [0, 0, -ancho]`);
+  ahora es el espejo del primero (huecos de -30 a 25 y de 35 a 90, pared de 10 mm al medio).

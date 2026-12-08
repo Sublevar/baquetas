@@ -5,6 +5,7 @@ use <utils/trigonometria.scad>
 use <utils/avellanado_americano.scad>
 use <utils/avellanado_metrico.scad>
 use <utils/avellanado_whitworth.scad>
+use <utils/aligerado.scad>
 
 /* ============================================================
    TRIPODE REBATIBLE (tipo pie de luz)
@@ -52,6 +53,12 @@ use <utils/avellanado_whitworth.scad>
    Con los tirantes bajando del tope hacia la pata, SUBIR el collar
    deslizante abre las patas y BAJARLO las pliega. tripode_rebatible() arma
    todo e informa (echo) la separacion entre collares para cada apertura.
+
+   Aligerado (`aligerado`, defecto _aligerado de config.scad = "huso"; SIN
+   PROBAR: lo probado impreso es la version maciza, piezas *_maciza):
+     collares : camisa fina + lobulo del tornillo de presion (acople_cuerpo).
+     tapa_pata: cupula y camisa finas + lobulo del tornillo, en un hull.
+     terminal_varilla: sin cambio (ya va a medida, tuerca lateral).
 
    Marcos locales (para el armado):
      collares   : eje del palo = Z, base en z = 0 (cara de impresion),
@@ -184,9 +191,11 @@ module trb_collar(
     az_tornillo        = 60,
     pasante            = true,
     piso               = 5,
-    profundidad_pieza  = _profundidad
+    profundidad_pieza  = _profundidad,
+    aligerado          = _aligerado   // "no" | "huso" (utils/aligerado.scad)
 ) {
     alto  = _trb_alto;
+    pared = pared_manga(_diametro + _holgura, alto, _ancho_linea, _pared_manga);
     r_h   = (_diametro + _holgura) / 2;
     prof  = pasante ? alto + 2 : alto - piso;
     largo = pasante ? alto + 1 : alto;
@@ -196,7 +205,11 @@ module trb_collar(
                 acople_cuerpo(
                     largo = alto, diametro = _diametro, holgura = _holgura, poly_n = _poly_n,
                     familia_tuerca = _familia_tuerca, subtipo_tuerca = _subtipo_tuerca,
-                    medida_tornillo = _medida_tornillo
+                    medida_tornillo = _medida_tornillo,
+                    // estacion del tornillo igual que en acople_hueco: f * alto
+                    aligerado = aligerado, pared = pared, posiciones = _trb_pos_tornillo,
+                    profundidad_hueco = alto, cantidad_tornillos = 1,
+                    angulo_tornillo = az_tornillo - 180
                 );
             for (az = azimuts) rotate([0, 0, az])
                 trb_horquilla(r_h + 1, r_pin, ranura, alto, r_giro);
@@ -218,8 +231,9 @@ module trb_collar(
 
 // Cuerpo de revolucion sobre +X desde x = 0: cupula (cuarto de elipse, de 0
 // al radio R en h_c, tangente al cilindro), cilindro y chaflan en la boca.
-module trb_cuerpo_cupula(diametro, largo, h_c, chaflan = _trb_chaflan) {
-    R = trb_d_cuerpo(diametro) / 2;
+module trb_cuerpo_cupula(diametro, largo, h_c, chaflan = _trb_chaflan,
+                         radio = -1) {   // -1 = trb_d_cuerpo / 2 (maciza)
+    R = radio > 0 ? radio : trb_d_cuerpo(diametro) / 2;
     n = 12;
     cup = h_c > 0
         ? [for (i = [0 : n]) let(t = 90 * i / n) [R * sin(t), h_c * (1 - cos(t))]]
@@ -262,8 +276,11 @@ module trb_hueco_tuerca_lateral(diametro, R) {
 // Si el hueco es mas fino que la tuerca (varilla), tuerca lateral y camisa a
 // medida (trb_tuerca_lateral / trb_d_cuerpo).
 module trb_acople_lengua(diametro, profundidad_hueco, impresion = false,
-                         angulo_tornillo = 90, profundidad_pieza = _profundidad) {
+                         angulo_tornillo = 90, profundidad_pieza = _profundidad,
+                         aligerado = _aligerado) {
     lateral = trb_tuerca_lateral(diametro);
+    // aligerado: solo con tuerca por adentro (la lateral ya va a medida)
+    liviano = aligerado != "no" && !lateral;
     r_h   = (diametro + _holgura) / 2;
     r_o   = _trb_r_ojo;
     t     = _trb_lengua;
@@ -276,7 +293,23 @@ module trb_acople_lengua(diametro, profundidad_hueco, impresion = false,
     module pieza()
         difference() {
             union() {
-                translate([l_t, 0, 0]) trb_cuerpo_cupula(diametro, largo, h_c);
+                if (liviano) {
+                    // cupula + camisa fina (Ø manga) + lobulo del tornillo hasta g/2, en un
+                    // hull (como el huso). La cupula conserva su largo h_c: el pasante y
+                    // el fondo quedan donde estaban (mismas cuentas del armado).
+                    g_  = trb_g(diametro);
+                    pa  = pared_manga(diametro + _holgura, profundidad_hueco, _ancho_linea, _pared_manga);
+                    D   = grosor_manga(diametro, _holgura, pa);
+                    w   = ancho_anillo(_familia_tuerca, _subtipo_tuerca, _medida_tornillo, pa);
+                    hull() {
+                        translate([l_t, 0, 0]) trb_cuerpo_cupula(diametro, largo, h_c, radio = D / 2);
+                        for (p = _trb_pos_tornillo)
+                            translate([x0 + fondo + p * profundidad_hueco, 0, 0])
+                                rotate([angulo_tornillo, 0, 0]) translate([0, 0, r_h])
+                                    cylinder(d = w, h = g_ / 2 - r_h, $fn = 64);
+                    }
+                } else
+                    translate([l_t, 0, 0]) trb_cuerpo_cupula(diametro, largo, h_c);
                 // lengua: del ojo hasta el final de la cupula (queda embebida en ella)
                 hull() {
                     rotate([90, 0, 0]) cylinder(r = r_o, h = t, center = true, $fn = 48);
@@ -315,22 +348,23 @@ module trb_acople_lengua(diametro, profundidad_hueco, impresion = false,
    PIEZAS
    ============================================================ */
 
-module collar_deslizante(tirante = "planchuela") {
-    trb_collar(trb_r_pin_pata(tirante), trb_ranura("lengua"), trb_r_giro("lengua"));
+module collar_deslizante(tirante = "planchuela", aligerado = _aligerado) {
+    trb_collar(trb_r_pin_pata(tirante), trb_ranura("lengua"), trb_r_giro("lengua"),
+               aligerado = aligerado);
 }
 
-module collar_tope(tirante = "planchuela", pasante = true) {
+module collar_tope(tirante = "planchuela", pasante = true, aligerado = _aligerado) {
     trb_collar(trb_r_pin_tirante(tirante), trb_ranura(tirante), trb_r_giro(tirante),
-               pasante = pasante);
+               pasante = pasante, aligerado = aligerado);
 }
 
-module collar_pata(tirante = "planchuela") {
+module collar_pata(tirante = "planchuela", aligerado = _aligerado) {
     trb_collar(trb_r_pin_tirante(tirante), trb_ranura(tirante), trb_r_giro(tirante),
-               azimuts = [0], az_tornillo = 180);
+               azimuts = [0], az_tornillo = 180, aligerado = aligerado);
 }
 
-module tapa_pata(impresion = true) {
-    trb_acople_lengua(_diametro, _trb_prof_pata, impresion);
+module tapa_pata(impresion = true, aligerado = _aligerado) {
+    trb_acople_lengua(_diametro, _trb_prof_pata, impresion, aligerado = aligerado);
 }
 
 module terminal_varilla(impresion = true) {
