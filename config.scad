@@ -15,12 +15,14 @@
    Para agregar uno: una fila nueva en _perfiles.
      pico04: boquilla 0.4 o menor, holgura radial 0.5 mm
      pico08: boquilla 0.8 (Bambu A1, extra draft custom), holgura 1.5 mm
-   Columnas: [nombre, holgura radial (mm)]                              */
+   Columnas: [nombre, holgura radial (mm), ancho de linea (mm)]
+   El ancho de linea sirve para que las paredes del aligerado sean
+   multiplo de perimetros (ver utils/aligerado.scad).                   */
 _perfil = "pico04";    // "pico04" | "pico08"
 
 _perfiles = [
-    ["pico04", 0.5],
-    ["pico08", 1.5],
+    ["pico04", 0.5, 0.45],
+    ["pico08", 1.5, 0.85],
 ];
 
 _i_perfil = [for (i = [0 : len(_perfiles) - 1]) if (_perfiles[i][0] == _perfil) i];
@@ -31,6 +33,7 @@ assert(len(_i_perfil) == 1,
 _diametro        = 24;     // diametro interior del eje (mm)
 _holgura         = _perfiles[_i_perfil[0]][1];   // holgura radial: sale del perfil
 _poly_n          = 16;     // resolucion de circulos
+_ancho_linea     = _perfiles[_i_perfil[0]][2];   // ancho de linea: sale del perfil
 
 // Tornillo de presion / tuerca
 _familia_tuerca  = "UNC";       // "UNC" | "UNF" | "metrica" | "whitworth"
@@ -43,6 +46,21 @@ _profundidad     = 20;
 // Pared minima entre dos huecos de baqueta que se acercan (mm).
 // Con pico 0.8 conviene >= 2 perimetros (1.6 mm); 3 queda comodo.
 _pared_min       = 3;
+
+/* ---------- ALIGERADO (utils/aligerado.scad) ----------
+   SIN PROBAR IMPRESO. "no" = cuerpo macizo de siempre.
+   "huso"   = manga fina + un lobulo por tornillo que llega al exterior de
+              siempre, todo en un hull: seccion ovalada que se afina (liso).
+              En las juntas el puente queda hueco por dentro.
+   "anillo" = los mismos husos + almas en cruz en vez del puente (esqueleto,
+              mas ahorro, aspecto de nervios).
+   Si las pruebas dan bien, pasa a ser el defecto.
+   Lo usan juntas.scad, acople_pared y pata_base (via acople_cuerpo) y las
+   piezas *_liviana (huso) y *_anillo de piezas.scad.
+   Investigacion: investigaciones/aligerar_acoples.md                  */
+_aligerado       = "no";   // "no" | "huso" | "anillo"
+_pared_manga     = 0;      // pared de la manga fina (mm); 0 = automatica
+_alma            = 0;      // espesor de las almas del puente (mm); 0 = automatico
 
 /* ---------- JUNTA HIRTH (hirth.scad) ----------
    Crestas por vuelta: el paso de giro es 360/_n_dientes grados.

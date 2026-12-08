@@ -4,6 +4,7 @@ use <utils/tuerca_whitworth.scad>;
 use <utils/avellanado_metrico.scad>;
 use <utils/avellanado_whitworth.scad>;
 use <utils/avellanado_americano.scad>;
+use <utils/aligerado.scad>;
 
 /* ============================================================
    PARÁMETROS GENERALES
@@ -93,6 +94,28 @@ function grosor_baqueta(
     subtipo  = subtipo_tuerca,
     medida   = medida_tornillo
 ) = (diametro + holgura) + ancho_tuerca(familia, subtipo, medida) * reiterar_tuerca;
+
+/* ============================================================
+   ALIGERADO (ver utils/aligerado.scad)
+   grosor_manga : diametro exterior de la manga fina
+   ancho_anillo : diametro del lobulo de cada tornillo (huso): lo mas
+                  grande entre la tuerca (entre puntas) y la cabeza del
+                  tornillo, + un margen a cada lado de media pared
+                  (minimo 2 mm).
+   ============================================================ */
+function grosor_manga(diametro = diametro, holgura = holgura, pared = 4) =
+    diametro + holgura + 2 * pared;
+
+function diametro_cabeza_familia(familia, medida) =
+    (familia == "UNC" || familia == "UNF") ? diametro_cabeza_americano(medida) :
+    (familia == "metrica")                 ? diametro_cabeza(medida) :
+    (familia == "whitworth")               ? diametro_cabeza_whitworth(medida) :
+    0;
+
+function ancho_anillo(familia = familia_tuerca, subtipo = subtipo_tuerca,
+                      medida = medida_tornillo, pared = 4) =
+    max(ancho_tuerca(familia, subtipo, medida) / cos(30),
+        diametro_cabeza_familia(familia, medida) + 0.6) + 2 * max(2, pared / 2);
 
 /* ============================================================
    DISTRIBUCIÓN RADIAL CON children()
@@ -269,11 +292,30 @@ module baqueta_solida(
     subtipo_tuerca        = subtipo_tuerca,
     medida_tornillo       = medida_tornillo,
     ancho_baqueta         = ancho_baqueta,
-    poly_n                = poly_n
+    poly_n                = poly_n,
+    aligerado             = "no",   // "no" | "huso" | "anillo" (ver utils/aligerado.scad)
+    pared                 = 4,      // pared de la manga fina si aligerado != "no"
+    x_anillo              = 0,      // estacion de los tornillos (x del centro)
+    fn_exterior           = 64,     // facetas del exterior en las versiones livianas
+    // los tornillos tienen que ser los mismos que en el hueco_baqueta de este cuerpo
+    cantidad_tornillos    = cantidad_tornillos,
+    angulo_tornillo       = angulo_tornillo
 ) {
     g = grosor_baqueta(diametro, holgura, familia_tuerca, subtipo_tuerca, medida_tornillo);
-    rotate([0, 90, 0])
-        cylinder(d = g, h = ancho_baqueta, center = true, $fn = poly_n);
+    if (aligerado == "no") {
+        rotate([0, 90, 0])
+            cylinder(d = g, h = ancho_baqueta, center = true, $fn = poly_n);
+    } else {
+        D  = grosor_manga(diametro, holgura, pared);
+        w  = ancho_anillo(familia_tuerca, subtipo_tuerca, medida_tornillo, pared);
+        d_ = diametro + holgura;
+        translate([-ancho_baqueta / 2, 0, 0])
+            cuerpo_liviano(ancho_baqueta, d_, D, g, w, [ancho_baqueta / 2 + x_anillo],
+                           angulos_tornillos(cantidad_tornillos, angulo_tornillo),
+                           pared, fn_exterior);
+        echo(str("Aligerado (", aligerado, ") -> pared=", pared, " manga=", D,
+                 " lobulo=", w, " hasta g=", g, " tornillos=", cantidad_tornillos));
+    }
 }
 
 /* ============================================================

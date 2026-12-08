@@ -1,0 +1,7 @@
+numpy
+scipy
+pyamg
+scikit-image
+trimesh
+rtree
+manifold3d

@@ -1,0 +1,18 @@
+{
+  "nombre": "junta_T",
+  "descripcion": "Puente de la junta T: palo principal (eje X, en el origen) fijo; la rama (eje Z, en x = 60) recibe las cargas. Cada carga es un caso aparte; se minimiza la suma de flexibilidades. Valores de diseno SIN VALIDAR (PLA, ver utils/aligerado.scad).",
+  "pieza_scad": "junta_T",
+  "voxel": 2.0,
+  "volfrac": 0.25,
+  "lineas_min": 6,
+  "iter": 80,
+  "taubin": 10,
+  "apoyos": [
+    {"eje": [1, 0, 0], "centro": [0, 0, 0], "radio_max": 15, "largo": 60}
+  ],
+  "cargas": [
+    {"nombre": "tiro_x",   "cilindro": {"eje": [0, 0, 1], "centro": [60, 0, 0], "radio_max": 15, "largo": 60}, "fuerza": [300, 0, 0]},
+    {"nombre": "lateral_y", "cilindro": {"eje": [0, 0, 1], "centro": [60, 0, 0], "radio_max": 15, "largo": 60}, "fuerza": [0, 300, 0]},
+    {"nombre": "axial_z",  "cilindro": {"eje": [0, 0, 1], "centro": [60, 0, 0], "radio_max": 15, "largo": 60}, "fuerza": [0, 0, 300]}
+  ]
+}

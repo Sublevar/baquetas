@@ -1,4 +1,5 @@
 use <../hueco_baqueta.scad>
+use <aligerado.scad>
 
 /* ============================================================
    ACOPLE CIEGO PARA BAQUETA
@@ -32,11 +33,33 @@ module acople_cuerpo(
     poly_n          = 16,
     familia_tuerca  = "UNC",
     subtipo_tuerca  = "normal",
-    medida_tornillo = 0.1875
+    medida_tornillo = 0.1875,
+    // aligerado (ver utils/aligerado.scad): "huso" / "anillo" = manga fina
+    // con un lobulo por tornillo en cada posicion, todo en un hull (liso).
+    // posiciones, profundidad_hueco, cantidad_tornillos y angulo_tornillo
+    // tienen que ser los mismos que en acople_hueco.
+    aligerado          = "no",
+    pared              = 4,
+    posiciones         = [0.5],
+    profundidad_hueco  = 45,
+    cantidad_tornillos = 1,
+    angulo_tornillo    = 0,
+    fn_exterior        = 64    // facetas del exterior en las versiones livianas
 ) {
     g = grosor_baqueta(diametro, holgura, familia_tuerca, subtipo_tuerca, medida_tornillo);
-    rotate([0, 90, 0])
-        cylinder(d = g, h = largo, $fn = poly_n);
+    if (aligerado == "no") {
+        rotate([0, 90, 0])
+            cylinder(d = g, h = largo, $fn = poly_n);
+    } else {
+        D  = grosor_manga(diametro, holgura, pared);
+        w  = ancho_anillo(familia_tuerca, subtipo_tuerca, medida_tornillo, pared);
+        x0 = largo - profundidad_hueco;
+        d_ = diametro + holgura;
+        cuerpo_liviano(largo, d_, D, g, w, [for (p = posiciones) x0 + p * profundidad_hueco],
+                       angulos_tornillos(cantidad_tornillos, angulo_tornillo), pared, fn_exterior);
+        echo(str("Aligerado acople (", aligerado, ") -> pared=", pared, " manga=", D,
+                 " lobulo=", w, " hasta g=", g, " tornillos=", cantidad_tornillos));
+    }
 }
 
 module acople_hueco(

@@ -1,5 +1,6 @@
 use <hueco_baqueta.scad>
 use <utils/utils.scad>
+use <utils/aligerado.scad>
 
 /* ============================================================
    VARIABLES GLOBALES
@@ -22,6 +23,11 @@ _angulo           = 90;
 
 _cantidad_tornillos=2;
 
+// Aligerado (config.scad: _aligerado, _pared_manga, _alma; reglas en utils/aligerado.scad)
+// Pared de la manga y alma del puente: automaticas si en config valen 0.
+_pared_al = pared_manga(_diametro + _holgura, _ancho_baqueta, _ancho_linea, _pared_manga);
+_alma_al  = alma_puente(_diametro + _holgura + 2 * _pared_al, _pared_al, _ancho_linea, _alma);
+
 /* ============================================================
    JUNTA DOBLE
    Conecta dos baquetas separadas por distancia.
@@ -43,10 +49,13 @@ module junta_doble(
     poly_n             = _poly_n,
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
-    medida_tornillo    = _medida_tornillo
+    medida_tornillo    = _medida_tornillo,
+    aligerado          = _aligerado,   // "no" | "huso" | "anillo" (utils/aligerado.scad)
+    pared              = _pared_al,
+    alma               = _alma_al
 ) {
     difference() {
-        hull() {
+        hull_aligerado(aligerado, alma) {
             rotate([0, rot_a, 90])
                 baqueta_solida(
                     ancho_baqueta   = ancho_baqueta,
@@ -55,8 +64,10 @@ module junta_doble(
                     poly_n          = poly_n,
                     familia_tuerca  = familia_tuerca,
                     subtipo_tuerca  = subtipo_tuerca,
-                    medida_tornillo = medida_tornillo
-                );
+                    medida_tornillo = medida_tornillo,
+                    aligerado       = aligerado,
+                    pared           = pared,
+                    cantidad_tornillos = cantidad_tornillos);
             translate([distancia, 0, 0]) rotate([0, rot_b, 90])
                 baqueta_solida(
                     ancho_baqueta   = ancho_baqueta,
@@ -65,8 +76,10 @@ module junta_doble(
                     poly_n          = poly_n,
                     familia_tuerca  = familia_tuerca,
                     subtipo_tuerca  = subtipo_tuerca,
-                    medida_tornillo = medida_tornillo
-                );
+                    medida_tornillo = medida_tornillo,
+                    aligerado       = aligerado,
+                    pared           = pared,
+                    cantidad_tornillos = cantidad_tornillos);
         }
         rotate([0, rot_a, 90])
             hueco_baqueta(
@@ -123,7 +136,10 @@ module junta_array(
     poly_n             = _poly_n,
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
-    medida_tornillo    = _medida_tornillo
+    medida_tornillo    = _medida_tornillo,
+    aligerado          = _aligerado,   // "no" | "huso" | "anillo" (utils/aligerado.scad)
+    pared              = _pared_al,
+    alma               = _alma_al
 ) {
     rot_parcial = rot_total / (cantidad - 1);
     function holgura_en(i) =
@@ -143,7 +159,7 @@ module junta_array(
         // Hull entre dos extremos; rot y separacion propios, independientes del array.
         _sep = (sep_extremos < 0) ? distancia * cantidad : sep_extremos;
         difference() {
-            hull() {
+            hull_aligerado(aligerado, alma) {
                 rotate([0, rot_a_extremo, 90])
                     baqueta_solida(
                         ancho_baqueta   = ancho_baqueta,
@@ -152,8 +168,10 @@ module junta_array(
                         poly_n          = poly_n,
                         familia_tuerca  = familia_tuerca,
                         subtipo_tuerca  = subtipo_tuerca,
-                        medida_tornillo = medida_tornillo
-                    );
+                        medida_tornillo = medida_tornillo,
+                        aligerado       = aligerado,
+                        pared           = pared,
+                        cantidad_tornillos = cantidad_tornillos);
                 translate([_sep, 0, 0])
                     rotate([0, rot_b_extremo, 90])
                         baqueta_solida(
@@ -163,8 +181,10 @@ module junta_array(
                             poly_n          = poly_n,
                             familia_tuerca  = familia_tuerca,
                             subtipo_tuerca  = subtipo_tuerca,
-                            medida_tornillo = medida_tornillo
-                        );
+                            medida_tornillo = medida_tornillo,
+                            aligerado       = aligerado,
+                            pared           = pared,
+                            cantidad_tornillos = cantidad_tornillos);
             }
             rotate([0, rot_a_extremo, 90])
                 hueco_baqueta(
@@ -192,7 +212,7 @@ module junta_array(
         }
     } else {
         difference() {
-            hull()
+            hull_aligerado(aligerado, alma)
                 for (i = [1:cantidad])
                     translate([distancia * i, 0, 0])
                         rotate([0, rot_en(i), 90])
@@ -203,8 +223,10 @@ module junta_array(
                                 poly_n          = poly_n,
                                 familia_tuerca  = familia_tuerca,
                                 subtipo_tuerca  = subtipo_tuerca,
-                                medida_tornillo = medida_tornillo
-                            );
+                                medida_tornillo = medida_tornillo,
+                                aligerado       = aligerado,
+                                pared           = pared,
+                                cantidad_tornillos = cantidad_tornillos);
             for (i = [1:cantidad])
                 translate([distancia * i, 0, 0])
                     rotate([0, rot_en(i), 90])
@@ -241,30 +263,43 @@ module junta_T(
     poly_n             = _poly_n,
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
-    medida_tornillo    = _medida_tornillo
+    medida_tornillo    = _medida_tornillo,
+    aligerado          = _aligerado,   // "no" | "huso" | "anillo" (utils/aligerado.scad)
+    pared              = _pared_al,
+    alma               = _alma_al,
+    // zonas para la optimizacion topologica (devkit/topologia):
+    //   "pieza"   : la pieza normal
+    //   "dominio" : envolvente maciza (donde puede haber material)
+    //   "fija"    : husos de los dos palos (material obligatorio)
+    //   "vacia"   : huecos de los palos y tornillos (sin material)
+    zona               = "pieza"
 ) {
-    difference() {
-        hull() {
+    module cuerpos(al) {
+        baqueta_solida(
+            ancho_baqueta   = ancho_baqueta,
+            diametro        = diametro,
+            holgura         = holgura_a,
+            poly_n          = poly_n,
+            familia_tuerca  = familia_tuerca,
+            subtipo_tuerca  = subtipo_tuerca,
+            medida_tornillo = medida_tornillo,
+            aligerado       = al,
+            pared           = pared,
+            cantidad_tornillos = cantidad_main);
+        translate([ancho_baqueta, 0, 0]) rotate([0, 90, 0])
             baqueta_solida(
                 ancho_baqueta   = ancho_baqueta,
                 diametro        = diametro,
-                holgura         = holgura_a,
+                holgura         = holgura_b,
                 poly_n          = poly_n,
                 familia_tuerca  = familia_tuerca,
                 subtipo_tuerca  = subtipo_tuerca,
-                medida_tornillo = medida_tornillo
-            );
-            translate([ancho_baqueta, 0, 0]) rotate([0, 90, 0])
-                baqueta_solida(
-                    ancho_baqueta   = ancho_baqueta,
-                    diametro        = diametro,
-                    holgura         = holgura_b,
-                    poly_n          = poly_n,
-                    familia_tuerca  = familia_tuerca,
-                    subtipo_tuerca  = subtipo_tuerca,
-                    medida_tornillo = medida_tornillo
-                );
-        }
+                medida_tornillo = medida_tornillo,
+                aligerado       = al,
+                pared           = pared,
+                cantidad_tornillos = cantidad_rama);
+    }
+    module huecos() {
         hueco_baqueta(
             cantidad_tornillos    = cantidad_main,
             profundidad_pieza     = profundidad_pieza,
@@ -289,6 +324,25 @@ module junta_T(
                 subtipo_tuerca        = subtipo_tuerca,
                 medida_tornillo       = medida_tornillo
             );
+    }
+
+    if (zona == "dominio")    hull() cuerpos("no");
+    else if (zona == "fija")  cuerpos("huso");
+    else if (zona == "vacia") huecos();
+    else difference() {
+        hull_aligerado(aligerado, alma) cuerpos(aligerado);
+        huecos();
+    }
+}
+
+/* Junta T con el cuerpo de la optimizacion topologica (devkit/topologia).
+   El cuerpo sale de topologia/junta_T_<perfil>.stl (ya incluye los husos);
+   aca se le restan los huecos exactos. Si el STL no existe, sale vacio
+   (correr devkit/optimizar.sh junta_T <perfil>).                        */
+module junta_T_topo(archivo = str("topologia/junta_T_", _perfil, ".stl")) {
+    difference() {
+        import(archivo);
+        junta_T(zona = "vacia");
     }
 }
 
@@ -315,9 +369,10 @@ module junta_angulo(
     subtipo_tuerca     = _subtipo_tuerca,
     medida_tornillo    = _medida_tornillo,
     cantidad           = _cantidad_junta_angular,
-    angulo_total             = _angulo
-
-
+    angulo_total             = _angulo,
+    aligerado          = _aligerado,   // "no" | "huso" | "anillo" (utils/aligerado.scad)
+    pared              = _pared_al,
+    alma               = _alma_al
 ) {
     difference() {
        
@@ -327,7 +382,8 @@ module junta_angulo(
         paso_ang= angulo_total / c;
         
         for(rot_y=[0:paso_ang:angulo_total])
-         hull() {
+         // almas: plano XY y el plano vertical que contiene a los dos ejes
+         hull_aligerado(aligerado, alma, [[0, 0, 1], [cos(rot_y), sin(rot_y), 0]]) {
         rotate([0, 0,rot_y ])
         translate([ 0,ancho_baqueta, 0])rotate([0, 0,90 ])
             baqueta_solida(
@@ -337,8 +393,12 @@ module junta_angulo(
                 poly_n          = poly_n,
                 familia_tuerca  = familia_tuerca,
                 subtipo_tuerca  = subtipo_tuerca,
-                medida_tornillo = medida_tornillo
-            );
+                medida_tornillo = medida_tornillo,
+                aligerado       = aligerado,
+                pared           = pared,
+                cantidad_tornillos = cantidad_main,
+                // el hueco va con rotate([0,180,90]): angulo espejado (180 - a)
+                angulo_tornillo = 180);
             //}
             translate([0, 0, 0]) rotate([0, 90, 0])
             
@@ -349,8 +409,11 @@ module junta_angulo(
                     poly_n          = poly_n,
                     familia_tuerca  = familia_tuerca,
                     subtipo_tuerca  = subtipo_tuerca,
-                    medida_tornillo = medida_tornillo
-                );
+                    medida_tornillo = medida_tornillo,
+                    aligerado       = aligerado,
+                    pared           = pared,
+                    cantidad_tornillos = cantidad_tornillos,
+                    angulo_tornillo = angulo_total / 2);
         }
  for(rot_y=[0:paso_ang:angulo_total])
         rotate([0, 0,rot_y ])
@@ -405,10 +468,13 @@ module union_lineal(
     poly_n             = _poly_n,
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
-    medida_tornillo    = _medida_tornillo
+    medida_tornillo    = _medida_tornillo,
+    aligerado          = _aligerado,   // "no" | "huso" | "anillo" (utils/aligerado.scad)
+    pared              = _pared_al,
+    alma               = _alma_al
 ) {
     difference() {
-        hull() {
+        hull_aligerado(aligerado, alma) {
             baqueta_solida(
                 ancho_baqueta   = ancho_baqueta,
                 diametro        = diametro,
@@ -416,8 +482,10 @@ module union_lineal(
                 poly_n          = poly_n,
                 familia_tuerca  = familia_tuerca,
                 subtipo_tuerca  = subtipo_tuerca,
-                medida_tornillo = medida_tornillo
-            );
+                medida_tornillo = medida_tornillo,
+                aligerado       = aligerado,
+                pared           = pared,
+                cantidad_tornillos = cantidad_tornillos);
             translate([ancho_baqueta, 0, 0])
                 baqueta_solida(
                     ancho_baqueta   = ancho_baqueta,
@@ -426,8 +494,10 @@ module union_lineal(
                     poly_n          = poly_n,
                     familia_tuerca  = familia_tuerca,
                     subtipo_tuerca  = subtipo_tuerca,
-                    medida_tornillo = medida_tornillo
-                );
+                    medida_tornillo = medida_tornillo,
+                    aligerado       = aligerado,
+                    pared           = pared,
+                    cantidad_tornillos = cantidad_tornillos);
         }
         hueco_baqueta(
             cantidad_tornillos    = cantidad_tornillos,
@@ -472,7 +542,10 @@ module terminal(
     poly_n             = _poly_n,
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
-    medida_tornillo    = _medida_tornillo
+    medida_tornillo    = _medida_tornillo,
+    aligerado          = _aligerado,   // "no" | "huso" | "anillo" (utils/aligerado.scad)
+    pared              = _pared_al,
+    alma               = _alma_al
 ) {
     difference() {
         baqueta_solida(
@@ -482,8 +555,10 @@ module terminal(
             poly_n          = poly_n,
             familia_tuerca  = familia_tuerca,
             subtipo_tuerca  = subtipo_tuerca,
-            medida_tornillo = medida_tornillo
-        );
+            medida_tornillo = medida_tornillo,
+            aligerado       = aligerado,
+            pared           = pared,
+            cantidad_tornillos = cantidad_tornillos);
         hueco_baqueta(
             cantidad_tornillos    = cantidad_tornillos,
             profundidad_pieza     = profundidad_pieza,
@@ -530,7 +605,10 @@ module terminal_cosa(
     poly_n             = _poly_n,
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
-    medida_tornillo    = _medida_tornillo
+    medida_tornillo    = _medida_tornillo,
+    aligerado          = _aligerado,   // "no" | "huso" | "anillo" (utils/aligerado.scad)
+    pared              = _pared_al,
+    alma               = _alma_al
 ) {
     extremo_x = ancho_baqueta / 2;
     offset_x  = (alinear == "extremo") ? extremo_x : 0;
@@ -544,8 +622,10 @@ module terminal_cosa(
                 poly_n          = poly_n,
                 familia_tuerca  = familia_tuerca,
                 subtipo_tuerca  = subtipo_tuerca,
-                medida_tornillo = medida_tornillo
-            );
+                medida_tornillo = medida_tornillo,
+                aligerado       = aligerado,
+                pared           = pared,
+                cantidad_tornillos = cantidad_tornillos);
             if (cortar_cuerpo) {
                 // Solo la parte del children() que sobresale del extremo.
                 difference() {

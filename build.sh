@@ -36,6 +36,12 @@ LISTA=(
   juntas/angulo:junta_angulo
   juntas/union_lineal:union_lineal
   juntas/terminal:terminal
+  livianas/junta_doble:junta_doble_liviana
+  livianas/junta_T:junta_T_liviana
+  livianas/union_lineal:union_lineal_liviana
+  livianas/terminal:terminal_liviana
+  livianas/junta_doble_anillo:junta_doble_anillo
+  livianas/junta_T_anillo:junta_T_anillo
   hirth/A:hirth_A
   hirth/B:hirth_B
   hirth/tope_A:hirth_tope_A
@@ -57,9 +63,11 @@ LISTA=(
   hirth/plano_pas_A:hirth_plano_pas_A
   hirth/plano_pas_B:hirth_plano_pas_B
   patas/base:pata_base
+  livianas/pata_base:pata_base_liviana
   patas/rotula_vastago:rotula_vastago
   patas/rotula_copa:rotula_copa
   apoyos/pared_perpendicular:pared_perpendicular
+  livianas/pared_perpendicular:pared_perpendicular_liviana
   apoyos/pared_paralelo:pared_paralelo
   apoyos/estante_un_brazo:estante_un_brazo
   apoyos/estante_esquinero:estante_esquinero

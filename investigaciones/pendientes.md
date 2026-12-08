@@ -95,6 +95,29 @@ Hirth (versiones anteriores a la estandar `cilindros_calado` + media cana), pata
   arriba y el apriete de los tornillos de presion de las esquinas. Probar si hace falta una cruz
   (diagonal) atras.
 
+## Aligerado (`_aligerado = "huso" | "anillo"`, nuevo, sin probar, solo compila)
+- Huso: manga fina (pico04 3.6 mm, pico08 4.25 mm) + un lobulo por tornillo que llega al exterior
+  de siempre, todo en un hull (seccion ovalada, lisa). En las juntas el puente queda hueco por
+  dentro (cavidad cerrada). `junta_doble` 104 -> 55.4 cm³, `junta_T` 205 -> 86.1 cm³ (STL, pico04).
+  `anillo` = husos + almas en cruz (esqueleto). Investigacion: `aligerar_acoples.md`.
+- Piezas de prueba: `*_liviana` (huso): `junta_doble`, `junta_T`, `union_lineal`, `terminal`,
+  `pata_base`, `pared_perpendicular`; `junta_doble_anillo` y `junta_T_anillo` (esqueleto).
+- **A probar:** imprimir maciza vs liviana en PLA con los dos picos; peso y tiempo en el slicer,
+  apriete del tornillo (que el lobulo y la manga no se abran), carga del puente y el techo de la
+  cavidad cerrada. Si aguanta, `huso` pasa a defecto.
+- `junta_angulo`: el cuerpo A recibe `angulo_tornillo = 180` porque su hueco va volteado
+  (`rotate([0,180,90])`); verificar con 1 o 3 tornillos que lobulo y tornillo coincidan.
+- Pendiente: lobulo mas bajo con tornillo mas corto, y extender a hirth, diagonales y el resto.
+
+## Optimizacion topologica (`devkit/topologia/`, nuevo, sin probar impreso)
+- SIMP 3D en Docker (`devkit/optimizar.sh <caso> <perfil>`); primer caso `junta_T`; pieza final
+  `junta_T_topo` (importa `topologia/junta_T_<perfil>.stl` y resta los huecos). No esta en
+  `build.sh` hasta que se genere y se revise el STL. Ver `devkit/topologia/README.md`.
+- Estado y como seguir: ver "Estado" en `devkit/topologia/README.md`. Probar el entorno con
+  `devkit/optimizar.sh prueba`; `voladizo` ya corrio (94 s); `junta_T` quedo a medias (detenido).
+- Falta: correr `junta_T` entero y revisarlo, filtro de voladizo (direccion de impresion),
+  validar cargas, casos para diagonales y cartelas de muebles.
+
 ## Compilacion
 - `build.sh` funciona en Linux/Docker/CI (usa `openscad` del PATH; la ruta de macOS es solo un
   respaldo). `Dockerfile` y `.github/workflows/build.yml` agregados, **sin ejecutar en GitHub**.

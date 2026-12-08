@@ -1,5 +1,6 @@
 use <hueco_baqueta.scad>
 use <utils/acople.scad>
+use <utils/aligerado.scad>
 
 /* ============================================================
    PATAS
@@ -92,9 +93,11 @@ module pata_base(
     poly_n             = _poly_n,
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
-    medida_tornillo    = _medida_tornillo
+    medida_tornillo    = _medida_tornillo,
+    aligerado          = _aligerado    // utils/aligerado.scad
 ) {
     g = grosor_baqueta(diametro, holgura, familia_tuerca, subtipo_tuerca, medida_tornillo);
+    pared_al = pared_manga(diametro + holgura, largo, _ancho_linea, _pared_manga);
 
     difference() {
         union() {
@@ -103,7 +106,10 @@ module pata_base(
                 acople_cuerpo(
                     largo = largo, diametro = diametro, holgura = holgura, poly_n = poly_n,
                     familia_tuerca = familia_tuerca, subtipo_tuerca = subtipo_tuerca,
-                    medida_tornillo = medida_tornillo
+                    medida_tornillo = medida_tornillo,
+                    aligerado = aligerado, pared = pared_al,
+                    cantidad_tornillos = cantidad_tornillos, angulo_tornillo = angulo_tornillo,
+                    profundidad_hueco = profundidad_hueco
                 );
         }
         rotate([0, -90, 0])

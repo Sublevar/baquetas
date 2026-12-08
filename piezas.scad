@@ -35,6 +35,19 @@ else if (pieza == "junta_T")                 junta_T();
 else if (pieza == "junta_angulo")            junta_angulo();
 else if (pieza == "union_lineal")            union_lineal();
 else if (pieza == "terminal")                terminal();
+// --- aligeradas (sin probar; ver investigaciones/aligerar_acoples.md) ---
+// "huso": lobulo ovalado por tornillo, liso, puente hueco por dentro. "anillo" = husos + almas (esqueleto).
+else if (pieza == "junta_doble_liviana")     junta_doble(aligerado = "huso");
+else if (pieza == "junta_T_liviana")         junta_T(aligerado = "huso");
+else if (pieza == "union_lineal_liviana")    union_lineal(aligerado = "huso");
+else if (pieza == "terminal_liviana")        terminal(aligerado = "huso");
+else if (pieza == "junta_doble_anillo")      junta_doble(aligerado = "anillo");
+else if (pieza == "junta_T_anillo")          junta_T(aligerado = "anillo");
+// --- optimizacion topologica (devkit/topologia): zonas que lee el devkit y la pieza final ---
+else if (pieza == "junta_T_zona_dominio")    junta_T(zona = "dominio");
+else if (pieza == "junta_T_zona_fija")       junta_T(zona = "fija");
+else if (pieza == "junta_T_zona_vacia")      junta_T(zona = "vacia");
+else if (pieza == "junta_T_topo")            junta_T_topo();
 
 // --- hirth (cada mitad en su propio marco, dientes hacia arriba) ---
 // ESTANDAR: cilindros_calado + media_cana (defecto de junta_hirth)
@@ -61,11 +74,13 @@ else if (pieza == "hirth_plano_pas_B")       junta_hirth(modo = "plano", vista =
 
 // --- patas ---
 else if (pieza == "pata_base")               pata_base();
+else if (pieza == "pata_base_liviana")       pata_base(aligerado = "huso");
 else if (pieza == "rotula_vastago")          pata_rotula(vista = "vastago");
 else if (pieza == "rotula_copa")             pata_rotula(vista = "copa");
 
 // --- apoyos ---
 else if (pieza == "pared_perpendicular")     acople_pared();
+else if (pieza == "pared_perpendicular_liviana") acople_pared(aligerado = "huso");
 else if (pieza == "pared_paralelo")          acople_pared(modo = "paralelo", largo = 70);
 else if (pieza == "estante_un_brazo")        apoyo_estante();
 else if (pieza == "estante_esquinero")       apoyo_estante(brazos = [0, 90]);
