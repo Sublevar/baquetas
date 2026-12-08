@@ -121,3 +121,28 @@ Hirth (versiones anteriores a la estandar `cilindros_calado` + media cana), pata
 ## Compilacion
 - `build.sh` funciona en Linux/Docker/CI (usa `openscad` del PATH; la ruta de macOS es solo un
   respaldo). `Dockerfile` y `.github/workflows/build.yml` agregados, **sin ejecutar en GitHub**.
+
+## Junta con burbujas (`junta_T`, piezas `junta_T_burbujas` y `junta_T_burbujas_extremo`, sin probar, solo compilan)
+- Base: la junta hueca (`huso`, CSG exacto). Perforaciones pasantes en Y, corte limpio con chaflan
+  de 45 grados (`perforaciones_y` en `utils/aligerado.scad`). Referentes: patrones de Turing y
+  colecciones de burbujas (ver `estetica_bioinspirada.md`). Elipses alineadas con el borde mas
+  cercano; tamano segun un campo (chicas junto a los tornillos, grandes lejos, +-25 % de ruido).
+  Se respeta un tubo alrededor de cada tornillo y un borde en el contorno y las bocas.
+- `"burbujas"` (`burbujas`): candidatos de mayor a menor radio pedido. ~25 % del contorno
+  perforado, ~40 burbujas, nervio 2 mm (hasta 3.6 junto a los tornillos). 64-70 cm3.
+- `"burbujas_extremo"` (`burbujas_densas`): relleno "maximo primero" (en cada paso la burbuja mas
+  grande que entra en todo el contorno). ~41 % perforado, 11-12 burbujas grandes (radio 2 a ~15 mm),
+  nervio medido >= 2.1 mm. 50-54 cm3 (pico04): -39 % respecto de la hueca, -74 % de la maciza.
+- El nervio entre elipses se calcula aproximado (+0.3 mm de margen); se midio por muestreo.
+- Medidas a ojo, sin calculo de carga. Las perforaciones sobre las mangas abren la camisa.
+- Pendiente: perforaciones en el perimetro (direcciones Z y X); llevarlo a las otras juntas.
+
+## Experimentos archivados (rama `investigacion/aligerado`)
+- Trazos (huecos curvos que se afinan, una pared por vez), caminantes (tuneles 3D tallados en un
+  nudo macizo con mapa de calor) y metaballs (`utils/metaballs.scad`, superficies implicitas en
+  OpenSCAD puro). Cada uno con sus notas en `pendientes.md` de esa rama.
+- Antes se probaron y descartaron (no quedaron en git): patron espiral, red de puntales finos
+  (trabecular), tuneles de Voronoi rectos, metaballs con Voronoi ponderado por ruido.
+
+- La optimizacion topologica (devkit SIMP en Docker) quedo en la rama `investigacion/topologia`;
+  se saco de main porque el resultado de la `junta_T` no sirvio.

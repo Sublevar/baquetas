@@ -264,15 +264,16 @@ module junta_T(
     familia_tuerca     = _familia_tuerca,
     subtipo_tuerca     = _subtipo_tuerca,
     medida_tornillo    = _medida_tornillo,
-    aligerado          = _aligerado,   // "no" | "huso" | "anillo" (utils/aligerado.scad)
+    aligerado          = _aligerado,   // "no" | "huso" | "anillo" | "burbujas" | "burbujas_extremo" (utils/aligerado.scad)
     pared              = _pared_al,
     alma               = _alma_al,
-    // zonas para la optimizacion topologica (devkit/topologia):
-    //   "pieza"   : la pieza normal
-    //   "dominio" : envolvente maciza (donde puede haber material)
-    //   "fija"    : husos de los dos palos (material obligatorio)
-    //   "vacia"   : huecos de los palos y tornillos (sin material)
-    zona               = "pieza"
+    // modos "burbujas" y "burbujas_extremo": perforaciones pasantes de tamano variado
+    // (r_min, r_max y borde solo para "burbujas"; el nervio vale para los dos)
+    semilla            = 1,      // otra semilla = otro reparto
+    r_min_burbuja      = 1.6,    // radio de la burbuja mas chica (mm)
+    r_max_burbuja      = 7,        // radio de la mas grande, lejos de los tornillos (mm)
+    nervio_burbuja     = 2.0,    // nervio minimo entre burbujas (engrosa junto a los tornillos)
+    borde_burbuja      = 3       // borde sin perforar en el contorno y las bocas (mm)
 ) {
     module cuerpos(al) {
         baqueta_solida(
@@ -326,25 +327,49 @@ module junta_T(
             );
     }
 
-    if (zona == "dominio")    hull() cuerpos("no");
-    else if (zona == "fija")  cuerpos("huso");
-    else if (zona == "vacia") huecos();
-    else difference() {
-        hull_aligerado(aligerado, alma) cuerpos(aligerado);
+    // "burbujas" y "burbujas_extremo": la junta hueca ("huso", corte exacto)
+    // perforada en Y con burbujas de tamano variado (utils/aligerado.scad,
+    // burbujas, burbujas_densas y perforaciones_y). Las perforaciones abren el
+    // puente hueco y, sobre las mangas, la camisa (se ve el palo). Se respeta un
+    // tubo alrededor de cada tornillo (exclusion en el reparto y resta exacta) y
+    // `borde` mm en el contorno y en las bocas. Medidas a ojo, sin calculo de carga.
+    //   "burbujas"         : ~25 % del contorno perforado, muchas burbujas
+    //   "burbujas_extremo" : ~40 %, pocas y grandes (relleno "maximo primero")
+    g  = grosor_baqueta(diametro, holgura_a, familia_tuerca, subtipo_tuerca, medida_tornillo);
+    w  = ancho_anillo(familia_tuerca, subtipo_tuerca, medida_tornillo, pared);
+    a  = ancho_baqueta;
+    rm = grosor_manga(diametro, holgura_a, pared) / 2;    // radio de la camisa = cara plana en Y
+    // contorno convexo de la pieza en XZ (antihorario): mangas, rama y lobulos
+    P = [[-a / 2, -rm], [-w / 2, -g / 2], [a - rm, -a / 2], [a + rm, -a / 2],
+         [a + g / 2, -w / 2], [a + g / 2, w / 2], [a + rm, a / 2], [a - rm, a / 2],
+         [-w / 2, g / 2], [-a / 2, rm]];
+    // ejes de tornillo proyectados en XZ (principal: +-Z en x = 0; rama: +X en z = 0)
+    excl = [[[0, -g / 2], [0, g / 2], w / 2 + 1.5], [[a, 0], [a + g / 2, 0], w / 2 + 1.5]];
+    B = aligerado == "burbujas" ?
+            burbujas(P, excl, n_cand = 3000, r_min = r_min_burbuja, r_max = r_max_burbuja,
+                     nervio = nervio_burbuja, borde = borde_burbuja, centro = [a * 0.75, 0],
+                     semilla = semilla) :
+        aligerado == "burbujas_extremo" ?
+            burbujas_densas(P, excl, r_min = 2, r_max = 12, nervio = nervio_burbuja,
+                            borde = 2.5, centro = [a * 0.75, 0], semilla = semilla) :
+        [];
+    module protegido() {      // tubo exacto alrededor de cada tornillo
+        cylinder(r = w / 2, h = g + 2, center = true, $fn = 32);
+        translate([a, 0, 0]) rotate([0, 90, 0]) cylinder(r = w / 2, h = g + 2, $fn = 32);
+    }
+    burb = aligerado == "burbujas" || aligerado == "burbujas_extremo";
+    if (burb) echo(str("Burbujas -> ", len(B), " perforaciones"));
+    base = burb ? "huso" : aligerado;
+    difference() {
+        hull_aligerado(base, alma) cuerpos(base);
         huecos();
+        if (burb) difference() {
+            perforaciones_y(B, rm);
+            protegido();
+        }
     }
 }
 
-/* Junta T con el cuerpo de la optimizacion topologica (devkit/topologia).
-   El cuerpo sale de topologia/junta_T_<perfil>.stl (ya incluye los husos);
-   aca se le restan los huecos exactos. Si el STL no existe, sale vacio
-   (correr devkit/optimizar.sh junta_T <perfil>).                        */
-module junta_T_topo(archivo = str("topologia/junta_T_", _perfil, ".stl")) {
-    difference() {
-        import(archivo);
-        junta_T(zona = "vacia");
-    }
-}
 
 
 

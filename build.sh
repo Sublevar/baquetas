@@ -42,6 +42,8 @@ LISTA=(
   livianas/terminal:terminal_liviana
   livianas/junta_doble_anillo:junta_doble_anillo
   livianas/junta_T_anillo:junta_T_anillo
+  livianas/junta_T_burbujas:junta_T_burbujas
+  livianas/junta_T_burbujas_extremo:junta_T_burbujas_extremo
   hirth/A:hirth_A
   hirth/B:hirth_B
   hirth/tope_A:hirth_tope_A

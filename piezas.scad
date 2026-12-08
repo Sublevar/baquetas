@@ -43,11 +43,8 @@ else if (pieza == "union_lineal_liviana")    union_lineal(aligerado = "huso");
 else if (pieza == "terminal_liviana")        terminal(aligerado = "huso");
 else if (pieza == "junta_doble_anillo")      junta_doble(aligerado = "anillo");
 else if (pieza == "junta_T_anillo")          junta_T(aligerado = "anillo");
-// --- optimizacion topologica (devkit/topologia): zonas que lee el devkit y la pieza final ---
-else if (pieza == "junta_T_zona_dominio")    junta_T(zona = "dominio");
-else if (pieza == "junta_T_zona_fija")       junta_T(zona = "fija");
-else if (pieza == "junta_T_zona_vacia")      junta_T(zona = "vacia");
-else if (pieza == "junta_T_topo")            junta_T_topo();
+else if (pieza == "junta_T_burbujas")        junta_T(aligerado = "burbujas");
+else if (pieza == "junta_T_burbujas_extremo") junta_T(aligerado = "burbujas_extremo");
 
 // --- hirth (cada mitad en su propio marco, dientes hacia arriba) ---
 // ESTANDAR: cilindros_calado + media_cana (defecto de junta_hirth)

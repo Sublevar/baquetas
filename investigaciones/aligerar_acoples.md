@@ -86,6 +86,10 @@ lineas; en 3D es pesado. En la manga rinde poco (la forma la dictan el palo y el
 Conclusion: buen camino para los puentes, como herramienta aparte. Se implemento como devkit
 hibrido en Docker (`devkit/topologia/`, ver su README): el SCAD exporta las zonas (dominio, fija =
 husos, vacia = huecos), Python optimiza y devuelve el cuerpo, OpenSCAD resta los huecos exactos.
+**Estado (2026-12-08):** el devkit se movio a la rama `investigacion/topologia` (no esta en main).
+La `junta_T` con 40 iteraciones no dio una pieza util. En main se sigue con un aligerado
+bioinspirado: perforaciones en burbuja (`junta_T(aligerado = "burbujas" | "burbujas_extremo")`;
+ver `estetica_bioinspirada.md`; otros experimentos en la rama `investigacion/aligerado`).
 
 ## 4. Modelo analitico (supuestos SIN VALIDAR, constantes en `utils/aligerado.scad`)
 - PLA impreso: `sigma_al = 20 MPa` admisible (conservador por la union entre capas).
