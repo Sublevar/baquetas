@@ -37,7 +37,18 @@ _ancho_linea     = _perfiles[_i_perfil[0]][2];   // ancho de linea: sale del per
 
 // Tornillo de presion / tuerca
 _familia_tuerca  = "UNC";       // "UNC" | "UNF" | "metrica" | "whitworth"
-_subtipo_tuerca  = "normal";    // "normal" | "delgada" | "autoblocante" | "brida"
+// Tanda de tornilleria (ver investigaciones/tornilleria.md):
+//   "anterior" = linea principal, tuercas de tabla (lo de siempre).
+//   "comunes"  = tanda de tornillos comunes del kit (cabeza tanque/redonda,
+//                tuercas medidas mas altas: 3/16" 4,5 mm, 1/4" 6 mm) y tuerca
+//                central de la Hirth en 7 mm. Sale con
+//                ./build.sh pico04 --comunes  ->  stl_tornillos_comunes/pico04/
+_tornilleria     = "anterior";  // "anterior" | "comunes"
+// "comprada" = tuercas del kit medidas con calibre (solo UNC 3/16" y 1/4"):
+// mismo ancho entre caras que la tabla, mas altas. Con "normal" la tuerca
+// del kit de 3/16" asoma 1,5 mm dentro del hueco del palo.
+_subtipo_tuerca  = _tornilleria == "comunes" ? "comprada" : "normal";
+                   // "normal" | "delgada" | "autoblocante" | "brida" | "comprada"
 _medida_tornillo = 0.1875;      // pulgadas para UNC/UNF/whitworth; mm para metrica
 
 // Grosor de material para alojar tornillo (profundidad_pieza)

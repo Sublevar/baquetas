@@ -5,6 +5,17 @@ al imprimir). Probadas, todas macizas: `junta_T`, `junta_doble` a 90, patas, apo
 tripode rebatible y Hirth (versiones anteriores al estandar). Las versiones huecas (defecto) y
 aligeradas, y las demas uniones, estan **sin probar**.
 
+## Tornilleria nueva (dic 2026, `investigaciones/tornilleria.md`, sin probar, solo compila)
+- **Tanda aparte**: `./build.sh <perfil> --comunes` -> `stl_tornillos_comunes/<perfil>/`, solo
+  livianas. La linea principal sigue igual (`_tornilleria = "anterior"` en `config.scad`).
+- Tuercas compradas mas altas que la tabla ANSI: 3/16" 4,5 mm (antes 2,78) y 1/4" 6 mm.
+  Con `"comunes"`, `_subtipo_tuerca = "comprada"` agranda el alojamiento en todas las piezas
+  (con la linea principal la tuerca de 3/16" asoma 1,5 mm dentro del hueco del palo). g no cambia.
+- Tuerca central de la Hirth: alojamiento de 7 mm (`_prof_tuerca_central` en `hirth.scad`, solo "comunes").
+  El 1/4" x 1 3/4" sobresale ~2 mm de la cara de B (no depende del alojamiento).
+- Probar: tuerca al ras en `junta_T` y Hirth, plastico entre tuerca y cabeza (2,96 mm) al
+  apretar, diametro real de las cabezas, y `terminal_varilla` que crece ~3,4 mm.
+
 ## Muebles (`muebles.scad`)
 - **Alta probabilidad de que se rompan.** Las placas planas de `esquinero_tabla`, `guia_cajon`
   y `bolsillo_panel` salen de un collar con una placa en voladizo de 8 mm; la union placa-collar

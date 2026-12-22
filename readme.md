@@ -45,6 +45,7 @@ en `stl/<perfil>/macizas/`. Detalle pieza por pieza y registro de cada impresion
 + `muebles.scad`: con tornillo de presion, para armar estantes, cajones y paneles entre 4 palos: `esquinero_tabla`, `guia_cajon`, `bolsillo_panel` (esquinero triangular de 3 agujeros, sin cantos; propuesta y pendientes en `investigaciones/propuesta_muebles.md`; sin probar impresas)
 + `piezas.scad` + `build.sh`: exportan un STL por pieza en `stl/<perfil>/<tipo>/`
 + `investigaciones/pendientes.md`: advertencias y lo que falta hacer (leer antes de imprimir)
++ `investigaciones/tornilleria.md`: tornillos y tuercas del kit (medidas reales, eje central de la Hirth); tanda aparte con `./build.sh pico04 --comunes` -> `stl_tornillos_comunes/` (solo livianas)
 + `investigaciones/pruebas.md`: que piezas se probaron impresas (maciza / hueca) y registro de pruebas
 + `stl/<perfil>/domos/2v/README.md`: domo geodesico 2V listo para hacer (cortes, cantidades, ferreteria, armado), junto a los conectores (unico archivo versionado dentro de `stl/`, ver `.gitignore`)
 + `Dockerfile`: lo mismo sin instalar nada (Docker). No hay compilacion automatica en GitHub

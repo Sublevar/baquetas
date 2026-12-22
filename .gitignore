@@ -4,6 +4,7 @@
 stl/**
 !stl/**/
 !stl/*/domos/2v/README.md
+stl_tornillos_comunes/
 
 # caches de python
 __pycache__/

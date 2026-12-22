@@ -147,13 +147,16 @@ module distribuir_radial_opuesto(cantidad, radio, angulo_offset = 0) {
    Acá se conecta cada librería real con su nombre correcto.
    ============================================================ */
 
-module agujero_tuerca(familia, subtipo, medida, profundidad_pieza, alivio) {
+// bolsillo: profundidad del alojamiento de la tuerca (mm); -1 = alto de la tuerca
+// segun la tabla (las librerias le suman su holgura de altura, 0.2 en UNC)
+module agujero_tuerca(familia, subtipo, medida, profundidad_pieza, alivio, bolsillo = -1) {
     if (familia == "UNC" || familia == "UNF") {
         agujero_con_tuerca_unc(
             medida,
             profundidad_pieza = profundidad_pieza,
             tipo   = subtipo_interno(familia, subtipo),
             serie  = familia,
+            profundidad_bolsillo = bolsillo,
             alivio = alivio
         );
     } else if (familia == "metrica") {
@@ -161,6 +164,7 @@ module agujero_tuerca(familia, subtipo, medida, profundidad_pieza, alivio) {
             medida,
             tipo = subtipo,
             profundidad_pieza = profundidad_pieza,
+            profundidad_bolsillo = bolsillo,
             alivio = alivio
         );
     } else if (familia == "whitworth") {
@@ -168,6 +172,7 @@ module agujero_tuerca(familia, subtipo, medida, profundidad_pieza, alivio) {
             medida,
             profundidad_pieza = profundidad_pieza,
             tipo = subtipo,
+            profundidad_bolsillo = bolsillo,
             alivio = alivio
         );
     } else {

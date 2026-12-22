@@ -78,8 +78,23 @@ function tuerca_unc_brida(D_pulg) =
     [pulg_a_mm3(D_pulg) * 1.6, pulg_a_mm3(D_pulg) * 1.0, pulg_a_mm3(D_pulg) * 2.2];
 
 // -----------------------------------------------------
+// Tuerca COMPRADA (medida con calibre, dic 2026)
+// Las del kit no siguen la tabla ANSI: mismo ancho entre
+// caras, pero bastante mas gruesas. Ver
+// investigaciones/tornilleria.md. Fuera de estas dos
+// medidas se usa la tabla normal.
+//   N.10-24 (3/16"): 8,7 entre caras (max 9,3), 4,5 de alto (ANSI 2,8)
+//   1/4"-20:         11,1 entre caras,           6,0 de alto (ANSI 5,6)
+// -----------------------------------------------------
+function tuerca_unc_comprada(D_pulg) =
+    D_pulg <= 0.164 ? tuerca_unc_normal(D_pulg) :
+    D_pulg <= 0.190 ? [pulg_a_mm3(11/32), 4.5] : // N°10 (3/16")
+    D_pulg <= 0.250 ? [pulg_a_mm3(7/16),  6.0] : // 1/4"
+    tuerca_unc_normal(D_pulg);
+
+// -----------------------------------------------------
 // FUNCIÓN SELECTORA GENERAL
-// tipo: "normal" | "jam" | "nylon" | "brida"
+// tipo: "normal" | "jam" | "nylon" | "brida" | "comprada"
 // serie: "UNC" | "UNF" (informativo, no afecta dimensiones)
 // -----------------------------------------------------
 function tuerca_unc(D_pulg, tipo = "normal", serie = "UNC") =
@@ -87,6 +102,7 @@ function tuerca_unc(D_pulg, tipo = "normal", serie = "UNC") =
     tipo == "jam"    ? [tuerca_unc_jam(D_pulg)[0],    tuerca_unc_jam(D_pulg)[1],    0] :
     tipo == "nylon"  ? [tuerca_unc_nylon(D_pulg)[0],  tuerca_unc_nylon(D_pulg)[1],  0] :
     tipo == "brida"  ? tuerca_unc_brida(D_pulg) :
+    tipo == "comprada" ? [tuerca_unc_comprada(D_pulg)[0], tuerca_unc_comprada(D_pulg)[1], 0] :
     [tuerca_unc_normal(D_pulg)[0], tuerca_unc_normal(D_pulg)[1], 0];
 
 // =====================================================

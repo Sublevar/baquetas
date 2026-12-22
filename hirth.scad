@@ -63,7 +63,10 @@ use <utils/aligerado.scad>
 include <config.scad>
 
 // Tornillo central y de presion
-_medida_central  = 0.25;        // tornillo central de la Hirth (1/4")
+_medida_central  = 0.25;        // tornillo central de la Hirth (1/4" x 1 3/4")
+// alojamiento de la tuerca central (mm, +0.2 de la libreria); -1 = alto de tabla.
+// Tanda "comunes" (config.scad): tuerca comprada de 6 mm + ~1 de holgura.
+_prof_tuerca_central = _tornilleria == "comunes" ? 7 : -1;
 
 // Dientes
 _radio           = 30;     // radio del bloque de dientes
@@ -250,7 +253,8 @@ module hirth_mitad(
             cylinder(d = d_central, h = alto + a + 2, $fn = 24);
         if (con_tuerca)
             translate([0, 0, -alto])
-                agujero_tuerca(familia_tuerca, subtipo_tuerca, medida_central, alto + a, 0);
+                agujero_tuerca(familia_tuerca, subtipo_tuerca, medida_central, alto + a, 0,
+                               _prof_tuerca_central);
         else
             translate([0, 0, -alto - 0.5])
                 avellanado_tuerca(familia_tuerca, medida_central, prof_av + 0.5);
@@ -377,20 +381,22 @@ module hirth_tornillo_central(
     z_tope,
     familia_tuerca = _familia_tuerca,
     subtipo_tuerca = _subtipo_tuerca,
-    medida_central = _medida_central
+    medida_central = _medida_central,
+    prof_tuerca    = _prof_tuerca_central   // alojamiento de la tuerca; -1 = alto de tabla
 ) {
     d_central = diametro_tornillo_mm(familia_tuerca, medida_central) + 0.5;
     prof_av   = profundidad_avellano_tuerca(familia_tuerca, medida_central);
-    esp       = datos_tuerca(familia_tuerca, subtipo_tuerca, medida_central)[1];
+    esp       = prof_tuerca > 0 ? prof_tuerca
+              : datos_tuerca(familia_tuerca, subtipo_tuerca, medida_central)[1];
     canal     = z_asiento > z_fondo;
 
     translate([0, 0, z_fondo - 1]) cylinder(d = d_central, h = z_tope - z_fondo + 1, $fn = 24);
     if (con_tuerca) {
         translate([0, 0, z_asiento])
-            agujero_tuerca(familia_tuerca, subtipo_tuerca, medida_central, z_tope - z_asiento, 0);
+            agujero_tuerca(familia_tuerca, subtipo_tuerca, medida_central, z_tope - z_asiento, 0, esp);
         if (canal)
             hull() for (z = [z_fondo - 1, z_asiento]) translate([0, 0, z])
-                agujero_tuerca(familia_tuerca, subtipo_tuerca, medida_central, esp, 0);
+                agujero_tuerca(familia_tuerca, subtipo_tuerca, medida_central, esp, 0, esp);
     } else {
         translate([0, 0, z_asiento - 0.5])
             avellanado_tuerca(familia_tuerca, medida_central, prof_av + 0.5);

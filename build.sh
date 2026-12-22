@@ -7,6 +7,8 @@
 #   ./build.sh pico04 hirth_A  # una sola pieza
 #   OUT=/otra/carpeta ./build.sh
 #   docker build -t baquetas . && docker run --rm -v "$PWD/stl:/app/stl" baquetas ./build.sh pico08
+#   ./build.sh pico04 --comunes   # tanda de tornillos comunes -> stl_tornillos_comunes/pico04/
+#                                 # (_tornilleria="comunes", solo versiones livianas: sin macizas/)
 #
 # Para agregar una pieza: lineas en piezas.scad y en LISTA (tipo/nombre:pieza).
 set -euo pipefail
@@ -19,11 +21,17 @@ if [[ -z "${OPENSCAD:-}" ]]; then
   else echo "build.sh: no encuentro openscad (instalarlo o usar OPENSCAD=/ruta/openscad)" >&2; exit 2
   fi
 fi
-PERFIL="${1:-pico04}"
-SOLO="${2:-}"
-OUT="${OUT:-stl}/$PERFIL"
+# --comunes en cualquier posicion: tanda de tornillos comunes (ver investigaciones/tornilleria.md)
+COMUNES=0; POS=()
+for a in "$@"; do
+  if [[ "$a" == "--comunes" ]]; then COMUNES=1; else POS+=("$a"); fi
+done
+PERFIL="${POS[0]:-pico04}"
+SOLO="${POS[1]:-}"
+if (( COMUNES )); then OUT="${OUT:-stl_tornillos_comunes}/$PERFIL"; else OUT="${OUT:-stl}/$PERFIL"; fi
 
 ARGS=(-D "_perfil=\"$PERFIL\"")   # config.scad valida que el perfil exista
+(( COMUNES )) && ARGS+=(-D '_tornilleria="comunes"')
 
 LISTA=(
   juntas/doble:junta_doble
@@ -140,6 +148,8 @@ fallos=0
 for item in "${LISTA[@]}"; do
   destino="${item%%:*}"; pieza="${item##*:}"
   [[ -n "$SOLO" && "$SOLO" != "$pieza" ]] && continue
+  # tornillos comunes: solo las versiones livianas
+  (( COMUNES )) && [[ "$destino" == macizas/* ]] && continue
   mkdir -p "$OUT/$(dirname "$destino")"
   if "$OPENSCAD" "${ARGS[@]}" -D "pieza=\"$pieza\"" -o "$OUT/$destino.stl" piezas.scad >/dev/null 2>"$OUT/$destino.log"; then
     rm -f "$OUT/$destino.log"; echo "ok     $OUT/$destino.stl"
